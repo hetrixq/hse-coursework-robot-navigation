@@ -1,0 +1,32 @@
+{
+  "grid": "data/navigation/livox-2026-03-26-run2_0/occupancy_grid.npy",
+  "start_raw": [
+    5,
+    225
+  ],
+  "goal_raw": [
+    459,
+    714
+  ],
+  "start": [
+    5,
+    225
+  ],
+  "goal": [
+    459,
+    714
+  ],
+  "start_world": [
+    -116.62449493408204,
+    -66.64020385742188
+  ],
+  "goal_world": [
+    -25.824494934082026,
+    31.15979614257813
+  ],
+  "path_cells": 889,
+  "path_length_m": 214.13363620130787,
+  "expanded_nodes": 20681,
+  "planning_time_ms": 79.311042,
+  "allow_diagonal": true
+}

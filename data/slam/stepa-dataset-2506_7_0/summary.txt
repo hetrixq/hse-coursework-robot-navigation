@@ -1,0 +1,17 @@
+dataset=stepa-dataset-2506_7_0
+input_dir=data/processed/stepa-dataset-2506_7_0/npy
+split_mode=contiguous
+timestamps_csv=data/slam/stepa-dataset-2506_7_0/timing/lidar_timestamps.csv
+total_frames=5926
+train_frames=4148
+val_frames=592
+test_frames=1186
+points_min=7880
+points_max=15032
+points_mean=11189.2
+timestamped_frames=5926
+duration_s=592.499597
+dt_mean_s=0.100000
+dt_min_s=0.097974
+dt_max_s=0.102050
+hz_mean=10.000

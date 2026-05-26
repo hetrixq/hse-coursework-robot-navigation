@@ -1,0 +1,28 @@
+{
+  "track": "data/navigation/stepa-dataset-2506_8_0/dynamic_candidates_loose/best_track.csv",
+  "base_path_grid": "data/navigation/stepa-dataset-2506_8_0/astar_west_east/path_grid.npy",
+  "track_points": 15,
+  "estimated_speed_mps": 1.6261416515367375,
+  "velocity_x_mps": -1.5983863394551427,
+  "velocity_y_mps": -0.29916179686888145,
+  "prediction_horizon": 4.0,
+  "prediction_dt": 0.5,
+  "safety_radius": 0.8,
+  "crossing_index": 182,
+  "event_index": 172,
+  "event_world": [
+    -14.497074127197266,
+    -6.611502838134765
+  ],
+  "goal_world": [
+    14.90292587280274,
+    6.788497161865237
+  ],
+  "danger_cells": 295,
+  "base_intersects_predicted_danger": false,
+  "replanned_intersects_predicted_danger": false,
+  "base_remaining_length_m": 38.57056274847721,
+  "replanned_length_m": 38.57056274847721,
+  "replanned_cells": 169,
+  "expanded_nodes": 1023
+}

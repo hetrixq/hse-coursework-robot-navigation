@@ -1,0 +1,44 @@
+{
+  "scenario": "data/navigation/run-3/replanning_from_detected_track_west_east",
+  "grid": "data/navigation/run-3/occupancy_grid.npy",
+  "metadata": "data/navigation/run-3/occupancy_metadata.json",
+  "base_path_grid": "data/navigation/run-3/astar_west_east/path_grid.npy",
+  "start_raw": [
+    165,
+    190
+  ],
+  "start": [
+    165,
+    190
+  ],
+  "goal_raw": [
+    350,
+    146
+  ],
+  "goal": [
+    350,
+    146
+  ],
+  "robot_speed_mps": 1.0,
+  "time_step_s": 0.5,
+  "max_time_s": 144.5035713374684,
+  "max_step_cells_per_tick": 2,
+  "prediction_horizon_s": 4.0,
+  "safety_radius_m": 0.8,
+  "event_index": 131,
+  "base_remaining_length_m": 48.20142853498736,
+  "base_timed_dynamic_collisions": 0,
+  "base_timed_intersects_dynamic": false,
+  "static_mask_base_collision": true,
+  "static_mask_replanned_collision": false,
+  "static_mask_replanned_length_m": 113.46803743153585,
+  "space_time_path_found": true,
+  "space_time_path_states": 151,
+  "space_time_path_length_m": 51.13036072312172,
+  "space_time_arrival_time_s": 75.0,
+  "space_time_wait_steps": 0,
+  "space_time_dynamic_collisions": 0,
+  "space_time_intersects_dynamic": false,
+  "expanded_nodes": 165086,
+  "planning_time_ms": 2817.897917
+}

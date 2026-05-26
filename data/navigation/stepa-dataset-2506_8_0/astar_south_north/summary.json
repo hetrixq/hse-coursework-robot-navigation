@@ -1,0 +1,32 @@
+{
+  "grid": "data/navigation/stepa-dataset-2506_8_0/occupancy_grid.npy",
+  "start_raw": [
+    83,
+    51
+  ],
+  "goal_raw": [
+    92,
+    435
+  ],
+  "start": [
+    83,
+    51
+  ],
+  "goal": [
+    92,
+    435
+  ],
+  "start_world": [
+    -32.29707412719726,
+    -21.611502838134765
+  ],
+  "goal_world": [
+    -30.497074127197266,
+    55.18849716186524
+  ],
+  "path_cells": 425,
+  "path_length_m": 95.48670990922605,
+  "expanded_nodes": 9447,
+  "planning_time_ms": 35.315124999999995,
+  "allow_diagonal": true
+}

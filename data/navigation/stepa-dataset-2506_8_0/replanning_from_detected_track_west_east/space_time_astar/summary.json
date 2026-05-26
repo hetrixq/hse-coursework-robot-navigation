@@ -1,0 +1,44 @@
+{
+  "scenario": "data/navigation/stepa-dataset-2506_8_0/replanning_from_detected_track_west_east",
+  "grid": "data/navigation/stepa-dataset-2506_8_0/occupancy_grid.npy",
+  "metadata": "data/navigation/stepa-dataset-2506_8_0/occupancy_metadata.json",
+  "base_path_grid": "data/navigation/stepa-dataset-2506_8_0/astar_west_east/path_grid.npy",
+  "start_raw": [
+    172,
+    126
+  ],
+  "start": [
+    172,
+    126
+  ],
+  "goal_raw": [
+    319,
+    193
+  ],
+  "goal": [
+    319,
+    193
+  ],
+  "robot_speed_mps": 1.0,
+  "time_step_s": 0.5,
+  "max_time_s": 120.42640687119302,
+  "max_step_cells_per_tick": 2,
+  "prediction_horizon_s": 4.0,
+  "safety_radius_m": 0.8,
+  "event_index": 172,
+  "base_remaining_length_m": 38.57056274847721,
+  "base_timed_dynamic_collisions": 0,
+  "base_timed_intersects_dynamic": false,
+  "static_mask_base_collision": false,
+  "static_mask_replanned_collision": false,
+  "static_mask_replanned_length_m": 38.57056274847721,
+  "space_time_path_found": true,
+  "space_time_path_states": 115,
+  "space_time_path_length_m": 40.32792206135779,
+  "space_time_arrival_time_s": 57.0,
+  "space_time_wait_steps": 0,
+  "space_time_dynamic_collisions": 0,
+  "space_time_intersects_dynamic": false,
+  "expanded_nodes": 41559,
+  "planning_time_ms": 682.809083
+}

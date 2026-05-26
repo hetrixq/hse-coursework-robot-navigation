@@ -1,0 +1,10 @@
+session,scenario,track_points,estimated_speed_mps,prediction_horizon_s,safety_radius_m,danger_cells,base_intersects_predicted_danger,replanned_intersects_predicted_danger,base_remaining_length_m,replanned_length_m,replanned_cells,expanded_nodes
+livox-2026-03-26-run2_0,dynamic_replanning,,1.200,4.00,1.20,399,true,false,82.75,409.13,1731,42734
+livox-2026-03-26-run2_0,dynamic_replanning_compact,,1.200,3.00,0.80,191,true,false,81.75,87.15,351,7314
+run-3,replanning_from_detected_track_south_north,20,1.404,4.00,0.80,267,false,false,14.18,14.18,57,620
+run-3,replanning_from_detected_track_west_east,20,1.404,4.00,0.80,267,true,false,48.20,113.47,471,6327
+run-7,dynamic_replanning,,1.200,3.00,0.80,191,true,false,33.29,141.46,630,10634
+run-7,replanning_from_detected_track,8,1.296,4.00,0.80,249,false,false,29.56,29.56,131,691
+run-7,replanning_from_detected_track_west_east,8,1.296,4.00,0.80,249,false,false,88.37,88.37,377,9255
+stepa-dataset-2506_8_0,replanning_from_detected_track_south_north,15,1.626,4.00,0.80,295,true,false,20.37,229.52,997,14512
+stepa-dataset-2506_8_0,replanning_from_detected_track_west_east,15,1.626,4.00,0.80,295,false,false,38.57,38.57,169,1023

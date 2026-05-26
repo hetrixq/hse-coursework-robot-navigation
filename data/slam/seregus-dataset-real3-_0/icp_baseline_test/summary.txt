@@ -1,0 +1,14 @@
+manifest=data/slam/seregus-dataset-real3-_0/manifest.csv
+split=test
+frames=44
+stride=1
+max_points=5000
+max_correspondence=1.0
+fitness_mean=0.9953
+fitness_min=0.9904
+mean_error_mean=0.0504
+mean_error_max=0.0559
+map_points=27000
+final_x=-0.0790
+final_y=-0.0618
+final_yaw_rad=-0.0024

@@ -1,0 +1,44 @@
+{
+  "scenario": "data/navigation/livox-2026-03-26-run2_0/dynamic_replanning",
+  "grid": "data/navigation/livox-2026-03-26-run2_0/occupancy_grid.npy",
+  "metadata": "data/navigation/livox-2026-03-26-run2_0/occupancy_metadata.json",
+  "base_path_grid": "data/navigation/livox-2026-03-26-run2_0/astar_south_east/path_grid.npy",
+  "start_raw": [
+    488,
+    366
+  ],
+  "start": [
+    488,
+    366
+  ],
+  "goal_raw": [
+    651,
+    551
+  ],
+  "goal": [
+    651,
+    551
+  ],
+  "robot_speed_mps": 1.0,
+  "time_step_s": 0.5,
+  "max_time_s": 230.8858223313774,
+  "max_step_cells_per_tick": 2,
+  "prediction_horizon_s": 4.0,
+  "safety_radius_m": 1.2,
+  "event_index": 373,
+  "base_remaining_length_m": 82.75432893255096,
+  "base_timed_dynamic_collisions": 6,
+  "base_timed_intersects_dynamic": true,
+  "static_mask_base_collision": true,
+  "static_mask_replanned_collision": false,
+  "static_mask_replanned_length_m": 409.1261469056613,
+  "space_time_path_found": true,
+  "space_time_path_states": 268,
+  "space_time_path_length_m": 90.46660889654824,
+  "space_time_arrival_time_s": 133.5,
+  "space_time_wait_steps": 0,
+  "space_time_dynamic_collisions": 0,
+  "space_time_intersects_dynamic": false,
+  "expanded_nodes": 768431,
+  "planning_time_ms": 13994.535708
+}

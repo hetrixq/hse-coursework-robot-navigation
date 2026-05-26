@@ -1,0 +1,32 @@
+{
+  "grid": "data/navigation/run-3/occupancy_grid.npy",
+  "start_raw": [
+    56,
+    121
+  ],
+  "goal_raw": [
+    350,
+    146
+  ],
+  "start": [
+    56,
+    121
+  ],
+  "goal": [
+    350,
+    146
+  ],
+  "start_world": [
+    -36.96687240600586,
+    9.222106742858887
+  ],
+  "goal_world": [
+    21.83312759399415,
+    14.222106742858887
+  ],
+  "path_cells": 332,
+  "path_length_m": 79.78620484583776,
+  "expanded_nodes": 7070,
+  "planning_time_ms": 25.259292000000002,
+  "allow_diagonal": true
+}

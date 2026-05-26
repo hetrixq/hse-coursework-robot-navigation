@@ -1,0 +1,53 @@
+{
+  "grid": "data/navigation/stepa-dataset-2506_8_0/occupancy_grid.npy",
+  "width": 325,
+  "height": 631,
+  "free_cells": 21118,
+  "occupied_cells": 36338,
+  "free_ratio": 0.10297695964890893,
+  "components": 201,
+  "largest_component_cells": 16815,
+  "largest_component_ratio_of_free": 0.796240174258926,
+  "candidate_points": {
+    "west": {
+      "cell": [
+        5,
+        93
+      ],
+      "world": [
+        -47.897074127197264,
+        -13.211502838134766
+      ]
+    },
+    "east": {
+      "cell": [
+        319,
+        193
+      ],
+      "world": [
+        14.90292587280274,
+        6.788497161865237
+      ]
+    },
+    "south": {
+      "cell": [
+        83,
+        51
+      ],
+      "world": [
+        -32.29707412719726,
+        -21.611502838134765
+      ]
+    },
+    "north": {
+      "cell": [
+        92,
+        435
+      ],
+      "world": [
+        -30.497074127197266,
+        55.18849716186524
+      ]
+    }
+  }
+}

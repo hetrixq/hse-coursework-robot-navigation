@@ -1,0 +1,17 @@
+dataset=livox-2026-03-26-run2_0
+input_dir=data/processed/livox-2026-03-26-run2_0/npy
+split_mode=contiguous
+timestamps_csv=data/slam/livox-2026-03-26-run2_0/timing/lidar_timestamps.csv
+total_frames=5040
+train_frames=3528
+val_frames=504
+test_frames=1008
+points_min=12796
+points_max=16815
+points_mean=15287.0
+timestamped_frames=5040
+duration_s=503.894699
+dt_mean_s=0.099999
+dt_min_s=0.000324
+dt_max_s=0.449265
+hz_mean=10.000

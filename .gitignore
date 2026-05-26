@@ -1,0 +1,37 @@
+# LaTeX build files
+*.aux
+*.log
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+
+# Bibliography
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+
+# PDF output
+*.pdf
+
+# Synctex
+*.synctex.gz
+
+# OS / editor
+.DS_Store
+.vscode/
+
+# Python
+.venv/
+__pycache__/
+
+# Data
+data/raw/
+data/extracted/
+data/pcdet_bin/
+*.mcap
+*.bin
+*.npy
+*.pcd
+*.ply

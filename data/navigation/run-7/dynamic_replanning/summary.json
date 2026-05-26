@@ -1,0 +1,41 @@
+{
+  "base_path_grid": "data/navigation/run-7/astar_south_north/path_grid.npy",
+  "crossing_index": 167,
+  "event_index": 157,
+  "crossing_cell": [
+    76,
+    279
+  ],
+  "event_cell": [
+    76,
+    269
+  ],
+  "goal_cell": [
+    95,
+    398
+  ],
+  "crossing_world": [
+    -10.377614212036132,
+    10.735819244384771
+  ],
+  "event_world": [
+    -10.377614212036132,
+    8.735819244384771
+  ],
+  "goal_world": [
+    -6.577614212036131,
+    34.53581924438477
+  ],
+  "robot_speed": 1.0,
+  "human_speed": 1.2,
+  "prediction_horizon": 3.0,
+  "prediction_dt": 0.5,
+  "safety_radius": 0.8,
+  "danger_cells": 191,
+  "base_intersects_predicted_danger": true,
+  "replanned_intersects_predicted_danger": false,
+  "base_remaining_length_m": 33.29360748630711,
+  "replanned_length_m": 141.4572726577033,
+  "replanned_cells": 630,
+  "expanded_nodes": 10634
+}

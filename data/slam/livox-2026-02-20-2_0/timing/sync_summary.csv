@@ -1,0 +1,5 @@
+reference_topic,target_topic,reference_count,target_count,abs_delta_mean_ms,abs_delta_median_ms,abs_delta_p95_ms,abs_delta_max_ms
+/livox/lidar,/camera/camera/color/image_raw,6361,,,,,
+/livox/lidar,/camera/camera/aligned_depth_to_color/image_raw,6361,,,,,
+/livox/lidar,/camera/camera/depth/image_rect_raw,6361,,,,,
+/livox/lidar,/ekf/odometry/filtered,6361,19111,14.822,14.590,15.754,16.458

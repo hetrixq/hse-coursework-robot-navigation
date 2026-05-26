@@ -1,0 +1,29 @@
+{
+  "manifest": "data/slam/stepa-dataset-2506_7_0/manifest.csv",
+  "trajectory": "data/slam/stepa-dataset-2506_7_0/icp_baseline_all_stride5/trajectory.csv",
+  "grid": "data/navigation/stepa-dataset-2506_7_0/occupancy_grid.npy",
+  "processed_frames": 1186,
+  "clusters": 318,
+  "tracks": 31,
+  "best_track": {
+    "track_id": 0,
+    "frames": 10,
+    "start_frame": 130,
+    "end_frame": 175,
+    "duration_s": "4.500",
+    "distance_m": "5.488",
+    "speed_mps": "1.220",
+    "score_sum": "448.559"
+  },
+  "parameters": {
+    "min_z": 0.1,
+    "max_z": 2.1,
+    "min_range": 0.5,
+    "max_range": 18.0,
+    "min_cluster_cells": 2,
+    "max_cluster_cells": 250,
+    "min_cluster_points": 8,
+    "max_link_speed": 3.5,
+    "min_track_length": 3
+  }
+}

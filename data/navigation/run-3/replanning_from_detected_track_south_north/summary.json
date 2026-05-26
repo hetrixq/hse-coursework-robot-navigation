@@ -1,0 +1,28 @@
+{
+  "track": "data/navigation/run-3/dynamic_candidates_loose/best_track.csv",
+  "base_path_grid": "data/navigation/run-3/astar_south_north/path_grid.npy",
+  "track_points": 20,
+  "estimated_speed_mps": 1.4035483148072876,
+  "velocity_x_mps": -1.339483786243418,
+  "velocity_y_mps": -0.41920288451938725,
+  "prediction_horizon": 4.0,
+  "prediction_dt": 0.5,
+  "safety_radius": 0.8,
+  "crossing_index": 348,
+  "event_index": 338,
+  "event_world": [
+    -8.566872406005857,
+    29.422106742858887
+  ],
+  "goal_world": [
+    -7.766872406005859,
+    39.42210674285889
+  ],
+  "danger_cells": 267,
+  "base_intersects_predicted_danger": false,
+  "replanned_intersects_predicted_danger": false,
+  "base_remaining_length_m": 14.182337649086273,
+  "replanned_length_m": 14.182337649086273,
+  "replanned_cells": 57,
+  "expanded_nodes": 620
+}

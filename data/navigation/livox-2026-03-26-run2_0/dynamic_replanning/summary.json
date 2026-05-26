@@ -1,0 +1,41 @@
+{
+  "base_path_grid": "data/navigation/livox-2026-03-26-run2_0/astar_south_east/path_grid.npy",
+  "crossing_index": 388,
+  "event_index": 373,
+  "crossing_cell": [
+    473,
+    369
+  ],
+  "event_cell": [
+    488,
+    366
+  ],
+  "goal_cell": [
+    651,
+    551
+  ],
+  "crossing_world": [
+    -23.02449493408203,
+    -37.84020385742187
+  ],
+  "event_world": [
+    -20.02449493408203,
+    -38.44020385742188
+  ],
+  "goal_world": [
+    12.57550506591798,
+    -1.4402038574218636
+  ],
+  "robot_speed": 1.0,
+  "human_speed": 1.2,
+  "prediction_horizon": 4.0,
+  "prediction_dt": 0.5,
+  "safety_radius": 1.2,
+  "danger_cells": 399,
+  "base_intersects_predicted_danger": true,
+  "replanned_intersects_predicted_danger": false,
+  "base_remaining_length_m": 82.75432893255096,
+  "replanned_length_m": 409.1261469056613,
+  "replanned_cells": 1731,
+  "expanded_nodes": 42734
+}

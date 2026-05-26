@@ -1,0 +1,14 @@
+manifest=data/slam/run-7/manifest.csv
+split=all
+frames=304
+stride=5
+max_points=5000
+max_correspondence=1.5
+fitness_mean=0.9954
+fitness_min=0.9772
+mean_error_mean=0.0555
+mean_error_max=0.0833
+map_points=183000
+final_x=-1.6619
+final_y=17.8361
+final_yaw_rad=2.9509

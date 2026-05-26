@@ -1,0 +1,5 @@
+run,split,frames,fitness_mean,fitness_min,mean_error_mean,mean_error_max,map_points,final_x,final_y,final_yaw_rad,max_points,max_correspondence
+icp_baseline_train,train,149,0.9956,0.9852,0.0500,0.0578,90000,-0.3404,-0.1971,0.0139,5000,1.0
+icp_baseline_val,val,21,0.9951,0.9874,0.0506,0.0543,15000,-0.0007,-0.0251,-0.0017,5000,1.0
+icp_baseline_test,test,44,0.9953,0.9904,0.0504,0.0559,27000,-0.0790,-0.0618,-0.0024,5000,1.0
+icp_baseline_all,all,214,0.9955,0.9852,0.0502,0.0578,129000,-0.4149,-0.2895,0.0096,5000,1.0

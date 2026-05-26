@@ -1,0 +1,12 @@
+icp=data/slam/livox-2026-03-26-run2_0/icp_baseline_all_stride5/trajectory.csv
+reference=data/slam/livox-2026-03-26-run2_0/reference/fastlio2_lio_odom.csv
+pairs=1003
+max_delta_ms=80.0
+abs_delta_mean_ms=2.713
+error_mean_m=35.4097
+error_median_m=36.2174
+error_rmse_m=39.5317
+error_p95_m=65.0587
+error_max_m=65.2168
+rotation=[[0.66625718,0.74572205],[-0.74572205,0.66625718]]
+translation=[28.91077778,-21.51009514]

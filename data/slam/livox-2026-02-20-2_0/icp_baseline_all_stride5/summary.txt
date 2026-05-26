@@ -1,0 +1,14 @@
+manifest=data/slam/livox-2026-02-20-2_0/manifest.csv
+split=all
+frames=1273
+stride=5
+max_points=5000
+max_correspondence=1.5
+fitness_mean=0.9943
+fitness_min=0.8202
+mean_error_mean=0.0782
+mean_error_max=0.3984
+map_points=765000
+final_x=-36.2667
+final_y=18.9517
+final_yaw_rad=-2.6871

@@ -1,0 +1,951 @@
+\documentclass[a4paper,12pt]{extarticle}
+\usepackage{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[main=english,russian]{babel}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{float} % provides [H] to force figures to appear exactly here
+\usepackage{colortbl}
+\usepackage{tikz}
+\usepackage{pgf}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{indentfirst}
+\usepackage[
+backend=biber,
+style=numeric,
+urldate=long,
+maxbibnames=99
+]{biblatex}
+\addbibresource{refs.bib}
+\usepackage[colorlinks,citecolor=blue,linkcolor=blue,bookmarks=false,hypertexnames=true, urlcolor=blue]{hyperref}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage[flushleft]{threeparttable}
+\usepackage{tablefootnote}
+
+\usepackage{chngcntr} % нумерация графиков и таблиц по секциям
+\counterwithin{table}{section}
+\counterwithin{figure}{section}
+
+\graphicspath{{./}{graphics/}{../../figures/navigation/}{../../figures/processed/}{../../figures/slam/}} %путь к рисункам
+
+\makeatletter
+% \renewcommand{\@biblabel}[1]{#1.} % Заменяем библиографию с квадратных скобок на точку:
+\makeatother
+
+\geometry{left=2.5cm}% левое поле
+\geometry{right=1.0cm}% правое поле
+\geometry{top=2.0cm}% верхнее поле
+\geometry{bottom=2.0cm}% нижнее поле
+\setlength{\parindent}{1.25cm}
+\renewcommand{\baselinestretch}{1.5} % междустрочный интервал
+
+
+\newcommand{\bibref}[3]{\hyperlink{#1}{#2 (#3)}} % biblabel, authors, year
+\addto\captionsrussian{\def\refname{Список литературы (или источников)}}
+
+\renewcommand{\theenumi}{\arabic{enumi}}% Меняем везде перечисления на цифра.цифра
+\renewcommand{\labelenumi}{\arabic{enumi}}% Меняем везде перечисления на цифра.цифра
+\renewcommand{\theenumii}{.\arabic{enumii}}% Меняем везде перечисления на цифра.цифра
+\renewcommand{\labelenumii}{\arabic{enumi}.\arabic{enumii}.}% Меняем везде перечисления на цифра.цифра
+\renewcommand{\theenumiii}{.\arabic{enumiii}}% Меняем везде перечисления на цифра.цифра
+\renewcommand{\labelenumiii}{\arabic{enumi}.\arabic{enumii}.\arabic{enumiii}.}% Меняем везде перечисления на цифра.цифра
+
+\begin{document}
+\input{title_kr}
+\newpage
+\setcounter{page}{2}
+
+{
+\hypersetup{linkcolor=black}
+\tableofcontents
+}
+
+\newpage
+
+\section*{Annotation}
+\addcontentsline{toc}{section}{Annotation}
+Robot navigation in dynamic environments remains a challenging problem because moving obstacles can invalidate a previously safe route. Many classical navigation systems primarily react to the current state of the environment and make limited use of predicted future obstacle motion.
+
+This work presents a LiDAR-based prediction-aware navigation pipeline for dynamic indoor environments. The implemented system processes real \texttt{MCAP} robot recordings, constructs occupancy grids, detects transient dynamic obstacles, predicts their short-horizon motion using a constant-velocity model, and evaluates prediction-aware replanning strategies.
+
+The project compares conservative static-mask replanning with time-aware Space-Time A* planning. Experimental results on real indoor LiDAR recordings demonstrate that prediction-aware replanning can detect future route conflicts and generate alternative grid routes that avoid predicted occupied regions. The experiments also show that time-aware planning can reduce unnecessary detours caused by conservative static obstacle formulations.
+
+The implementation is evaluated as an offline but reproducible robotics pipeline intended for future integration into \texttt{ROS2}/\texttt{Nav2}-based navigation systems~\cite{ros2_documentation,nav2_site}.
+
+
+
+
+\section*{\foreignlanguage{russian}{Аннотация}}
+\foreignlanguage{russian}{
+Навигация мобильных роботов в динамически изменяющейся среде остаётся сложной задачей, поскольку движущиеся препятствия могут сделать ранее безопасный маршрут потенциально опасным. Многие классические навигационные системы преимущественно реагируют на текущее состояние окружающей среды и в ограниченной степени учитывают возможное будущее движение препятствий.
+
+В данной работе реализован LiDAR-ориентированный конвейер навигации с прогнозированием движения препятствий для динамических помещений. Система обрабатывает реальные \texttt{MCAP}-записи робота, строит occupancy grid-карты, обнаруживает временные динамические препятствия, прогнозирует их краткосрочное движение с помощью модели постоянной скорости и оценивает алгоритмы prediction-aware перепланирования маршрута.
+
+В работе проводится сравнение консервативного static-mask replanning и time-aware алгоритма Space-Time A*. Эксперименты на реальных LiDAR-записях показывают, что использование прогнозирования позволяет обнаруживать будущие конфликты маршрута и строить альтернативные маршруты на grid-карте, обходящие прогнозируемые занятые области. Также показано, что time-aware планирование уменьшает количество избыточных объездов, возникающих при использовании статических масок опасности.
+
+Реализованная система рассматривается как воспроизводимый offline-прототип с перспективой дальнейшей интеграции в навигационные системы \texttt{ROS2}/\texttt{Nav2}.
+
+}
+
+
+\section*{Keywords}
+\addcontentsline{toc}{section}{Keywords}
+Mobile robot navigation, dynamic environments, LiDAR perception, occupancy grid planning, obstacle motion prediction, dynamic replanning, Space-Time A*
+
+\newpage
+
+\section{Introduction}
+\label{sec:introduction}
+
+Mobile robot navigation becomes difficult when a static route is planned in an environment where nearby objects keep moving. In the \texttt{TRUCK} recordings, this appears even in simple go-to-point tasks: people, operators, and temporary objects can cross the planned route.
+
+Mobile robot navigation in dynamic environments remains a fundamental problem in modern robotics~\cite{mohanan2018_dynamic_navigation_survey}. In real indoor environments, navigation cannot be reduced to reaching a static goal on a static map: moving obstacles may cross the robot trajectory, stop unexpectedly, or move close to the platform. For the \texttt{TRUCK} platform, the practical question is narrower: whether a route generated on a static occupancy grid remains valid when a nearby obstacle is moving~\cite{rudenko2019_human_trajectory_survey}.
+
+Traditional navigation approaches are commonly based on local planning and reactive obstacle avoidance, relying primarily on the current state of the environment~\cite{fox1997_dynamic_window,rosmann2017_teb}. While such methods can perform effectively in simple or moderately dynamic scenarios, they often fail to anticipate future interactions with moving obstacles. As a result, the robot may perform unsafe maneuvers, generate inefficient trajectories, or execute unnecessary emergency stops. In the recorded indoor sessions, the relevant failure mode is simpler: a static route may intersect a predicted future obstacle region~\cite{mamedova2022_dynamic_planning_survey}.
+
+The available Livox \texttt{MID-360} recordings make it possible to evaluate this prediction layer on real robot data rather than on a synthetic grid only. At the same time, dynamic navigation methods must remain computationally tractable and interpretable to be practical for deployment on mobile robotic systems~\cite{livox_mid_360}.
+
+The main problem addressed in this project is the development of a navigation approach that integrates obstacle motion prediction into path planning while remaining practical for recorded real-world robot data. In particular, the work focuses on a lightweight constant-velocity prediction model and its integration with conservative static-mask replanning and time-aware Space-Time A* planning under realistic sensing and computational constraints.
+
+The objective of this work is to design and evaluate a navigation pipeline capable of using predicted obstacle motion to reduce predicted route conflicts and, in selected cases, avoid overly conservative replanning detours in dynamic environments. The current implementation is based on real LiDAR recordings obtained from the robot and focuses on an offline but reproducible experimental pipeline. The present quantitative evaluation relies on Livox \texttt{MID-360} point-cloud data acquired in real indoor environments~\cite{livox_mid_360}.
+
+The contribution of this stage of the work includes:
+\begin{itemize}
+\item the development of a complete data-processing pipeline from \texttt{MCAP} LiDAR recordings~\cite{mcap_format} to filtered point-cloud frames, offline maps, and occupancy grids;
+\item the implementation of a prediction-aware navigation prototype combining global path planning, transient obstacle tracking, constant-velocity motion prediction, and dynamic replanning;
+\item an experimental evaluation on multiple real-world recordings with explicit metrics, baseline comparisons, identified limitations, and documented implementation artifacts.
+\end{itemize}
+
+The following sections define the route-conflict metric, describe the pipeline, and report the experiments on the recorded LiDAR sessions.
+
+\newpage
+
+\section{Problem Statement and Evaluation}
+\label{sec:problem_hypothesis}
+
+\subsection{Problem Statement}
+\label{subsec:problem_statement}
+
+The general problem is to evaluate whether predicted obstacle motion changes route-level planning decisions in a dynamic indoor environment. In practical terms, the robot should not only know where obstacles are now, but also estimate whether a moving obstacle may occupy part of the planned route in the near future.
+
+The specific problem addressed in this project is the following: given a static map built from LiDAR observations, a planned route, and a sequence of LiDAR frames containing moving objects, detect transient obstacles, estimate their motion, predict their future occupied region, and replan the route if the original path intersects the predicted danger zone.
+
+\subsection{Research Hypothesis}
+\label{subsec:hypothesis}
+
+The main hypothesis is:
+
+\begin{quote}
+A short-horizon motion prediction model can identify route conflicts that are invisible to static occupancy-grid planning. When the predicted obstacle occupancy intersects the planned route, prediction-aware replanning should remove the predicted conflict; a time-aware formulation should reduce unnecessary detours caused by conservative static danger masks, at the cost of higher planning complexity.
+\end{quote}
+
+The hypothesis is intentionally formulated in operational terms. For navigation, the immediate safety question is whether a compact moving object is likely to intersect the robot path. Therefore, a LiDAR-only transient obstacle track is a valid intermediate representation for prediction-aware planning, even without semantic object classification.
+
+\subsection{Baselines}
+\label{subsec:baselines}
+
+The evaluation uses the following baselines:
+
+\begin{itemize}
+\item \textbf{Static A* baseline}: a route is planned on the occupancy grid without considering future motion of dynamic obstacles~\cite{hart1968_astar}.
+\item \textbf{Prediction-aware A*}: predicted dynamic obstacle regions are inserted into the grid as temporary occupied cells, and A* is run again from the replanning event point~\cite{hart1968_astar}.
+\item \textbf{Space-Time A*}: the planner searches in a discrete $(x,y,t)$ state space and blocks obstacle cells only at the time when the predicted obstacle is expected to occupy them~\cite{hart1968_astar,phillips2011_sipp}.
+\item \textbf{RRT planning baseline}: a sampling-based planner is evaluated on the same occupancy grid and start-goal pair to compare route quality and planning time~\cite{lavalle1998_rrt}.
+\item \textbf{\texttt{Nav2}/\texttt{TRUCK} go-to-point deployment reference}: the existing robot interface can execute a goal, but it is not evaluated as an experimental planner in this offline study. It is used to define the future integration target for the prediction-aware layer~\cite{nav2_site,foxglove_studio}.
+\end{itemize}
+
+The perception pipeline does not use semantic detection; dynamic obstacles are represented geometrically as transient LiDAR clusters.
+
+\subsection{Metrics}
+\label{subsec:metrics}
+
+The project uses metrics at each stage of the pipeline:
+
+\begin{table}[H]
+\centering
+\caption{Evaluation metrics used in the project.}
+\label{tab:evaluation_metrics}
+\small
+\begin{tabular}{p{0.25\linewidth}p{0.64\linewidth}}
+\toprule
+Stage & Metrics \\
+\midrule
+Preprocessing & Number of frames, duration, raw points, processed points, reduction ratio. \\
+SLAM/map building & ICP fitness, mean registration error, number of accumulated map points. \\
+Occupancy grid & Grid size, free/occupied/unknown ratios, largest connected free component. \\
+Static planning & Path length, number of path cells, expanded nodes, planning time. \\
+Dynamic tracking & Number of transient clusters, number of tracks, best track duration, distance, speed. \\
+Prediction/replanning & Predicted danger cells, baseline collision flag, replanned collision flag, detour length, expanded nodes. \\
+Time-aware planning & Timed collision flag, Space-Time A* path length, arrival time, waiting steps, expanded states, planning time. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The main success criterion is not only visual plausibility. For static-mask replanning, a dynamic scenario is considered successful if the baseline path intersects the predicted danger region and the replanned path avoids it. For Space-Time A*, success is evaluated by the time-indexed collision flag: the robot path must avoid predicted obstacle occupancy at the corresponding arrival time.
+
+\subsection{Metric Definitions}
+\label{subsec:metric_definitions}
+
+The most important metrics are defined explicitly to avoid relying only on screenshots. Let $P=\{p_0,\ldots,p_n\}$ be a planned path in metric map coordinates and let $D$ be the set of predicted danger cells.
+
+\begin{itemize}
+\item \textbf{Path length} is computed as
+\[
+L(P)=\sum_{i=1}^{n}\|p_i-p_{i-1}\|_2 .
+\]
+\item \textbf{Static collision flag} is true if any path cell belongs to the static predicted danger mask:
+\[
+C_{\mathrm{static}}(P,D)=\exists p_i \in P: \mathrm{cell}(p_i)\in D .
+\]
+\item \textbf{Timed collision flag} is true if a path cell is occupied by the predicted obstacle at the same discrete time index at which the robot reaches this cell:
+\[
+C_{\mathrm{time}}(P,D_t)=\exists (p_i,t_i): \mathrm{cell}(p_i)\in D_{t_i}.
+\]
+In the reported Space-Time A* experiments, path time is discretized with a 0.5~s step and a nominal route-level robot speed of 1.0~m/s. The time index of each path cell is therefore derived from accumulated path length rather than from a closed-loop vehicle controller. The metric should be interpreted as predicted occupancy conflict under this timing model.
+\item \textbf{Detour ratio} compares a replanned path with the original remaining path:
+\[
+R_{\mathrm{detour}}=\frac{L(P_{\mathrm{new}})}{L(P_{\mathrm{base,remaining}})}.
+\]
+\item \textbf{Planning cost} is reported as wall-clock planning time and the number of expanded states or nodes. These values are implementation-dependent but useful for comparing ordinary A*, static-mask replanning, and Space-Time A* on the same maps.
+\end{itemize}
+
+These definitions make the evaluation falsifiable: in conflict cases, success means changing the relevant collision flag from conflict to no conflict; in negative-control cases, success means keeping the route conflict-free without triggering unnecessary replanning.
+
+\newpage
+\section{Platform, Sensors, and Data}
+\label{sec:platform_data}
+
+\subsection{Robot Platform}
+\label{subsec:robot_platform}
+
+The target platform is the \texttt{TRUCK} mobile robot equipped with an NVIDIA \texttt{Jetson NX} onboard computer~\cite{nvidia_jetson_cuda}. The robot can be commanded through a go-to-point interface in \texttt{Foxglove}~\cite{foxglove_studio}. This existing behavior is useful because it means the platform already has a motion execution layer. However, the current project treats this autopilot as a lower-level capability and focuses on the missing dynamic-safety layer: perception, prediction, and path replanning before such a route would be passed to the execution layer.
+
+Table~\ref{tab:truck_nav2_positioning} summarizes this deployment interpretation. The existing platform behavior answers the question "how to move to a commanded point", while this course project answers the question "whether the commanded route remains safe when nearby obstacles are moving". These are related but different navigation layers.
+
+\begin{table}[H]
+\centering
+\caption{Positioning of the project relative to the existing \texttt{TRUCK} interface and \texttt{ROS2}/\texttt{Nav2}.}
+\label{tab:truck_nav2_positioning}
+\small
+\begin{tabular}{p{0.27\linewidth}p{0.34\linewidth}p{0.30\linewidth}}
+\toprule
+Component & Role & Limitation or use in this work \\
+\midrule
+\texttt{TRUCK}/\texttt{Foxglove} go-to-point & Sends a target point to the robot and executes motion on the platform. & Useful execution layer, but not a prediction-aware collision-avoidance method. \\
+\texttt{ROS2}/\texttt{Nav2} navigation stack & Standard framework for maps, costmaps, global planners, local planners, and behavior-tree navigation~\cite{ros2_documentation,nav2_site}. & Natural deployment target; dynamic-obstacle prediction requires an additional costmap layer, planner plugin, or safety checker. \\
+This project & Builds maps, detects moving LiDAR clusters, predicts obstacle motion, and evaluates static and time-aware replanning. & Evaluates a prediction-aware decision layer that could be integrated above or inside \texttt{Nav2}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Sensors}
+\label{subsec:sensors}
+
+The primary sensor used in the implemented experiments is the Livox \texttt{MID-360} LiDAR~\cite{livox_mid_360}. It provides geometric point-cloud data that are robust to lighting and suitable for mapping, obstacle detection, and tracking. This work focuses exclusively on LiDAR-based perception and navigation.
+
+
+\subsection{Dataset}
+\label{subsec:dataset}
+
+The experiments use \texttt{MCAP} recordings~\cite{mcap_format} collected during robot runs in different parts of the university building. The recordings were collected in the HSE Robotics Lab environment~\cite{hse_robotics_lab}. The main experiment is \texttt{run-3}, selected because it contains a long dynamic track and a route conflict with the planned path.
+
+The session names are technical recording identifiers rather than semantic dataset names. They are kept in the report because the same identifiers are used in the repository, generated artifacts, figures, and experiment summaries. Table~\ref{tab:dataset_roles_final} explains their meaning and role in the evaluation.
+
+\begin{table}[H]
+\centering
+\caption{Processed LiDAR recordings used in the experiments.}
+\label{tab:dataset_summary_final}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Session & Frames & Duration, s & Raw pts., M & Processed pts., M & Reduction \\
+\midrule
+\texttt{S9} & 1,820 & 181.90 & 36.38 & 18.69 & 48.62\% \\
+\texttt{lift} & 1,632 & 163.10 & 32.63 & 12.06 & 63.04\% \\
+\texttt{run-3} & 1,660 & 165.90 & 33.16 & 25.01 & 24.59\% \\
+\texttt{run-4} & 247 & 24.60 & 4.93 & 3.39 & 31.39\% \\
+\texttt{run-5} & 268 & 26.70 & 5.35 & 3.74 & 30.05\% \\
+\texttt{run-7} & 1,520 & 151.90 & 30.38 & 21.66 & 28.69\% \\
+\texttt{stepa7} & 5,926 & 592.50 & 118.46 & 66.31 & 44.03\% \\
+\texttt{stepa8} & 3,074 & 307.30 & 61.47 & 39.43 & 35.85\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The older \texttt{run2} session is used primarily as a large-map planning stress case. It is therefore included in the planning and replanning evaluations, but not in the main preprocessing summary table.
+
+\begin{table}[H]
+\centering
+\caption{Interpretation of recording identifiers used in the report.}
+\label{tab:dataset_roles_final}
+\small
+\begin{tabular}{p{0.17\linewidth}p{0.34\linewidth}p{0.39\linewidth}}
+\toprule
+Session & Recording meaning & Role in experiments \\
+\midrule
+\texttt{S9} & Indoor building run with a short dynamic track. & Additional map/grid/tracking check; useful as a negative or low-density dynamic scene. \\
+\texttt{lift} & Compact indoor area near an elevator or lift-like zone. & Tests preprocessing and mapping on a smaller, spatially constrained route. \\
+\texttt{run-3} & Main robot run through an indoor university route containing dynamic obstacle activity. & Primary end-to-end experiment: mapping, A*, RRT, dynamic tracking, prediction, replanning, and Space-Time A*. \\
+\texttt{run-4}, \texttt{run-5} & Shorter auxiliary indoor runs. & Used for preprocessing, occupancy-grid generation, and artifact coverage; not selected as main planning cases. \\
+\texttt{run-7} & Longer indoor run with usable map geometry and dynamic tracks. & Secondary dynamic-planning case and Space-Time A* stress check. \\
+\texttt{stepa7} & Long recording from the Stepa dataset group, collected in the same indoor robot-data context. & Large-session check for mapping and dynamic-track extraction. \\
+\texttt{stepa8} & Dense dynamic recording from the same Stepa dataset group. & Secondary replanning and Space-Time A* demonstration; contains many transient clusters and tracks. \\
+\texttt{run2} & Older Livox building run, stored as \texttt{livox-2026-03-26-run2\_0}. & Large-map stress case for A*, static-mask replanning, and Space-Time A*. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The descriptions in Table~\ref{tab:dataset_roles_final} are not ground-truth semantic annotations. They summarize the practical role of each \texttt{MCAP} recording in the experimental pipeline. In particular, \texttt{stepa8} should be read as a technical session identifier for a dense dynamic indoor recording, not as a public benchmark name.
+
+\newpage
+\section{Related Work}
+\label{sec:related_work}
+
+Classical mobile robot navigation systems, including \texttt{ROS2}/\texttt{Nav2}-based frameworks, typically combine global planning, local planning, and occupancy or costmap representations~\cite{ros2_documentation,nav2_site}. Local planners such as Dynamic Window Approach and Timed Elastic Band are widely used in practical navigation systems, but they primarily react to the current state of the environment rather than explicitly reasoning about future obstacle motion~\cite{fox1997_dynamic_window,rosmann2017_teb}.
+
+Prediction-aware navigation methods extend this formulation by incorporating estimates of future obstacle occupancy into the planning process. Velocity Obstacle and ORCA-based approaches operate in velocity space and can provide computationally efficient collision avoidance, although they rely on accurate obstacle-state estimation and behavioral assumptions~\cite{fiorini1998_motion,vandenberg2011_orca}. Model Predictive Control methods can incorporate dynamic constraints more directly, but they typically require greater computational resources and careful parameter tuning~\cite{brito2019_mpc_collision_avoidance}.
+
+Trajectory prediction itself ranges from simple kinematic models to probabilistic and learning-based approaches~\cite{rudenko2019_human_trajectory_survey,zhang2023_prescient_navigation_mmp_mpc}. While learning-based predictors can capture more complex motion patterns, they also introduce additional requirements for training data, validation, and computational capacity. In the coursework, a constant-velocity model is used as a lightweight and interpretable short-horizon baseline suitable for prediction-aware replanning experiments.
+
+LiDAR-based perception remains a standard choice for robot navigation because it provides robust geometric information independent of lighting conditions~\cite{braunl2020_lidar_sensors,asvadi2016_3d_detection,saha2025_lidar_estimation,xu_lv_dot_2025}. The present work therefore focuses on LiDAR-based mapping, transient obstacle extraction, motion prediction, and occupancy-grid planning within a unified navigation pipeline.
+
+\newpage
+\section{Proposed Method}
+\label{sec:method}
+
+\subsection{System Overview}
+\label{subsec:system_overview}
+
+The implemented navigation pipeline is:
+\[
+\begin{aligned}
+\text{MCAP LiDAR}
+&\rightarrow
+\text{point-cloud frames}
+\rightarrow
+\text{filtering}
+\\
+&\rightarrow
+\text{downsampling}
+\rightarrow
+\text{ICP map}
+\rightarrow
+\text{occupancy grid}
+\rightarrow
+\text{static path}
+\\
+&\rightarrow
+\text{dynamic tracks}
+\rightarrow
+\text{motion prediction}
+\rightarrow
+\text{replanning}.
+\end{aligned}
+\]
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+box/.style={draw, rounded corners=2pt, align=center, minimum height=0.85cm, text width=2.7cm, font=\scriptsize},
+arrow/.style={-{Latex[length=2mm]}, thick},
+node distance=0.7cm and 0.6cm
+]
+\node[box] (sensors) {Sensor input\\LiDAR recordings};
+\node[box, right=of sensors] (perception) {Perception\\Detection, tracking};
+\node[box, right=of perception] (prediction) {Motion prediction\\Constant-velocity model};
+\node[box, right=of prediction] (planner) {Planner\\Static-mask and time-aware replanning};
+\node[box, right=of planner] (control) {Deployment target\\\texttt{ROS2}/\texttt{Nav2}};
+\draw[arrow] (sensors) -- (perception);
+\draw[arrow] (perception) -- (prediction);
+\draw[arrow] (prediction) -- (planner);
+\draw[arrow] (planner) -- (control);
+\end{tikzpicture}}
+\caption{Conceptual architecture and deployment direction of the navigation system. The current implementation focuses on the LiDAR perception, prediction, and planning parts of this architecture.}
+\label{fig:architecture_final}
+\end{figure}
+
+Figure~\ref{fig:final_pipeline} separates the implemented offline pipeline from the \texttt{ROS2}/\texttt{Nav2} deployment target.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+box/.style={draw, rounded corners=2pt, align=center, minimum height=0.85cm, text width=2.65cm, font=\scriptsize},
+result/.style={draw, rounded corners=2pt, align=center, minimum height=0.85cm, text width=2.85cm, font=\scriptsize, fill=gray!10},
+deploy/.style={draw, rounded corners=2pt, align=center, minimum height=0.85cm, text width=3.05cm, font=\scriptsize, fill=blue!8},
+arrow/.style={-{Latex[length=2mm]}, thick},
+node distance=0.7cm and 0.65cm
+]
+\node[box] (mcap) {Raw \texttt{MCAP}\\LiDAR recordings};
+\node[box, right=of mcap] (pre) {Filtering,\\downsampling, SOR};
+\node[box, right=of pre] (map) {Offline ICP\\map};
+\node[box, right=of map] (grid) {Occupancy\\grid};
+\node[box, below=of grid] (astar) {Static A*\\and RRT baselines};
+\node[box, left=of astar] (tracks) {Transient\\LiDAR tracks};
+\node[box, left=of tracks] (pred) {Constant-velocity\\prediction};
+\node[result, left=of pred] (mask) {Predicted\\danger region};
+
+\node[result, below=of mask] (replan) {Static-mask\\replanning};
+\node[result, right=of replan] (stastar) {Space-Time A*\\timed planning};
+\node[deploy, right=1.05cm of stastar] (nav2) {\texttt{ROS2}/\texttt{Nav2} target:\\costmap layer, planner plugin,\\or safety checker};
+
+\draw[arrow] (mcap) -- (pre);
+\draw[arrow] (pre) -- (map);
+\draw[arrow] (map) -- (grid);
+\draw[arrow] (grid) -- (astar);
+\draw[arrow] (grid) -- (tracks);
+\draw[arrow] (tracks) -- (pred);
+\draw[arrow] (pred) -- (mask);
+\draw[arrow] (mask) -- (replan);
+\draw[arrow] (mask) -- (stastar);
+\draw[arrow] (replan.south) |- ([yshift=-0.18cm]nav2.south) -- (nav2.south);
+\draw[arrow] (stastar.east) -- (nav2.west);
+\end{tikzpicture}}
+\caption{Final experimental pipeline. The implemented work converts real LiDAR recordings into maps and dynamic tracks, predicts short-horizon obstacle motion, evaluates conservative static-mask replanning and Space-Time A*, and positions the resulting prediction-aware layer as a future \texttt{ROS2}/\texttt{Nav2} integration component.}
+\label{fig:final_pipeline}
+\end{figure}
+
+\subsection{Algorithmic Description}
+\label{subsec:algorithmic_description}
+
+The method can be described as three connected algorithms. The first algorithm extracts dynamic obstacle candidates from LiDAR frames using the static occupancy grid as the background model.
+
+\begin{table}[H]
+\centering
+\caption{Algorithm 1: transient obstacle extraction and track construction.}
+\label{tab:algorithm_tracking}
+\small
+\begin{tabular}{p{0.08\linewidth}p{0.82\linewidth}}
+\toprule
+Step & Operation \\
+\midrule
+1 & Load the static occupancy grid and the ICP-aligned LiDAR frame sequence. \\
+2 & Transform each selected LiDAR frame into the common map coordinate system. \\
+3 & Select points that fall into cells marked as static free space. \\
+4 & Cluster selected points into compact connected components in grid space. \\
+5 & Reject components that are too small, too large, or geometrically implausible for a nearby moving obstacle. \\
+6 & Link remaining components across frames using nearest-neighbor association with limits on temporal gap and velocity. \\
+7 & Keep tracks that satisfy minimum duration and displacement constraints. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The second algorithm performs conservative prediction-aware replanning. It deliberately over-approximates future obstacle occupancy by merging all predicted positions into one danger mask.
+
+\begin{table}[H]
+\centering
+\caption{Algorithm 2: prediction-aware static-mask replanning.}
+\label{tab:algorithm_replanning}
+\small
+\begin{tabular}{p{0.08\linewidth}p{0.82\linewidth}}
+\toprule
+Step & Operation \\
+\midrule
+1 & Plan a baseline path from start to goal with A* on the static occupancy grid. \\
+2 & Select the longest or most relevant dynamic track for the scenario. \\
+3 & Estimate obstacle velocity from recent track observations. \\
+4 & Extrapolate the obstacle trajectory over a short prediction horizon. \\
+5 & Rasterize predicted positions into an inflated danger mask. \\
+6 & If the baseline path intersects the danger mask, replan from the event point with danger cells treated as temporary obstacles. \\
+7 & Report baseline collision, replanned collision, path length, detour ratio, expanded nodes, and planning time. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The third algorithm is the time-aware planner. It keeps the same geometric map but extends the search state with time.
+
+\begin{table}[H]
+\centering
+\caption{Algorithm 3: Space-Time A* planning.}
+\label{tab:algorithm_space_time}
+\small
+\begin{tabular}{p{0.08\linewidth}p{0.82\linewidth}}
+\toprule
+Step & Operation \\
+\midrule
+1 & Build a sequence of dynamic obstacle masks $D_0,\ldots,D_T$ from the predicted trajectory. \\
+2 & Initialize A* in the state space $(x,y,t)$ using the replanning start cell and $t=0$. \\
+3 & Expand grid moves and wait actions while respecting static obstacles and $D_t$. \\
+4 & Use the spatial distance to the goal as the heuristic and the time-expanded path cost as the objective. \\
+5 & Terminate when the goal cell is reached at any valid time index. \\
+6 & Reconstruct the timed path and check it against predicted dynamic occupancy. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{LiDAR Preprocessing}
+\label{subsec:method_preprocessing}
+
+Raw \texttt{MCAP} recordings~\cite{mcap_format} are converted into per-frame point clouds with fields $(x, y, z, I)$. The frames are filtered by range and height, downsampled, and cleaned with statistical outlier removal. The purpose is to reduce data volume while preserving geometry relevant for mapping and navigation.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{processed_run_3/run3_mid_bev_frame_000830.png}
+\caption{Processed BEV frame.}
+\label{fig:run3_processed_bev_final}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{processed_run_3/run3_mid_density_heatmap_frame_000830.png}
+\caption{Density heatmap.}
+\label{fig:run3_density_final}
+\end{subfigure}
+\caption{Representative preprocessing artifacts for the main \texttt{run-3} session.}
+\label{fig:preprocessing_final}
+\end{figure}
+
+\subsection{Mapping and Occupancy Grid}
+\label{subsec:method_mapping}
+
+A lightweight offline 2D ICP baseline estimates relative motion between selected frames and accumulates them into a shared coordinate frame~\cite{besl1992_icp}.
+
+The accumulated map is converted into a 2D occupancy grid~\cite{thrun2005_probabilistic_robotics}. Cells are represented as unknown, free, or occupied. Unknown cells are not traversable. Occupied cells are inflated to approximate the robot footprint and provide a safety margin.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.30\linewidth}
+\centering
+\includegraphics[width=\linewidth]{slam_run_3/icp_all_stride5_trajectory.png}
+\caption{ICP trajectory.}
+\label{fig:run3_icp_traj_final}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.63\linewidth}
+\centering
+\includegraphics[width=\linewidth]{run-3_occupancy_grid.png}
+\caption{Occupancy grid.}
+\label{fig:run3_grid_final}
+\end{subfigure}
+\caption{Mapping and occupancy-grid construction for the main \texttt{run-3} session.}
+\label{fig:mapping_grid_final}
+\end{figure}
+
+\subsection{Planning, Tracking, Prediction, and Replanning}
+\label{subsec:method_planning_tracking}
+
+Static planning is performed with A* on the occupancy grid~\cite{hart1968_astar,thrun2005_probabilistic_robotics}. A* is the primary planner because the environment is already discretized and collision checking is direct. RRT is implemented as an additional sampling-based baseline~\cite{lavalle1998_rrt}.
+
+Dynamic objects are detected geometrically. If the static map marks a cell as free but the current aligned LiDAR frame contains a compact cluster there, this cluster is treated as a transient obstacle candidate. Candidates are linked across frames using nearest-neighbor association with constraints on temporal gap and velocity.
+
+For the selected dynamic track, a constant-velocity model predicts future positions over a short horizon. Predicted positions are inflated into a danger region in the occupancy grid. If the original route intersects the danger region, A* is run again with the danger cells treated as temporarily occupied.
+
+This static danger-mask approach is intentionally conservative: every predicted obstacle position is treated as occupied at the same time. Therefore, an additional Space-Time A* planner was implemented~\cite{hart1968_astar,phillips2011_sipp}. Its state is $(x,y,t)$, where $(x,y)$ is a grid cell and $t$ is a discrete time index. The planner uses the same occupancy grid as A*, but dynamic obstacle cells are blocked only at the predicted time step. This allows the planner to distinguish between spatial conflict and time-dependent collision risk. In some cases the timed path can avoid predicted occupancy by passing before or after the obstacle in the discrete model instead of taking a long geometric detour.
+
+\subsection{Deployment Path with \texttt{ROS2}/\texttt{Nav2}}
+\label{subsec:method_nav2_deployment}
+
+The implemented algorithms are evaluated as explicit offline baselines on recorded LiDAR data. This makes the intermediate artifacts measurable and reproducible: occupancy grids, planned paths, dynamic tracks, predicted danger regions, and replanned trajectories can all be inspected directly. For live deployment, the same prediction-aware logic can be integrated into \texttt{ROS2}/\texttt{Nav2} workflows on the \texttt{TRUCK} platform~\cite{ros2_documentation,nav2_site}.
+
+There are three realistic integration options:
+\begin{itemize}
+\item \textbf{Predicted-obstacle costmap layer}: publish predicted dynamic obstacle regions into a \texttt{Nav2} costmap with time-limited inflation. This is a direct deployment path for conservative replanning.
+\item \textbf{Custom planner plugin}: implement the prediction-aware A* or Space-Time A* logic as a global or local planner plugin. This is more algorithmically precise but requires more optimization and testing.
+\item \textbf{Supervisory safety checker}: keep the existing \texttt{Foxglove}/\texttt{TRUCK} goal interface, but check the planned route against predicted dynamic obstacles before forwarding the route to the execution layer or before sending an updated goal.
+\end{itemize}
+
+\subsection{Ackermann Constraints of the \texttt{TRUCK} Platform}
+\label{subsec:method_ackermann_constraints}
+
+The \texttt{TRUCK} platform uses Ackermann steering, so an executable robot trajectory must satisfy nonholonomic vehicle constraints such as bounded steering angle, bounded curvature, and a finite turning radius. The grid planners evaluated in this work should therefore be interpreted as global or local route-level planners over an occupancy grid, not as complete low-level trajectory generators.
+
+In the project, the Ackermann model is treated as a deployment constraint rather than as the main experimental variable. This is acceptable for evaluating the prediction layer, because the central question is whether future obstacle occupancy changes the navigation decision. However, before a live closed-loop test, the generated paths must be checked or converted into curvature-feasible trajectories.
+
+\newpage
+\section{Experimental Protocol}
+\label{sec:experimental_protocol}
+
+The experiments are organized to separate static navigation quality, dynamic-obstacle perception, and prediction-aware planning. This separation avoids evaluating the method only from representative visual examples.
+
+\subsection{Scenario Selection}
+\label{subsec:scenario_selection}
+
+The recordings were processed in two stages. First, all available LiDAR sessions were converted, filtered, summarized, and inspected to identify sessions with usable map geometry. Second, sessions with transient clusters and long enough tracks were used for dynamic-navigation experiments.
+
+\texttt{run-3} is used as the main scenario because it contains a long dynamic track, a clear route conflict, and a stable enough map for occupancy-grid planning. \texttt{run-7}, \texttt{stepa8}, and \texttt{run2} are used as additional stress and comparison cases. Sessions without route conflict are kept as negative controls: the correct behavior in such cases is to avoid unnecessary replanning.
+
+\subsection{Positive and Negative Cases}
+\label{subsec:positive_negative_cases}
+
+The evaluation distinguishes three types of cases:
+
+\begin{itemize}
+\item \textbf{Positive dynamic cases}: the baseline path intersects the predicted dynamic obstacle region, so replanning is expected.
+\item \textbf{Negative controls}: a moving obstacle exists in the recording, but the planned route does not intersect the predicted danger region; replanning should not be triggered.
+\item \textbf{Conservative-mask cases}: the static danger mask reports a spatial conflict, but the time-aware check shows that the robot and obstacle do not occupy the same cells at the same time.
+\end{itemize}
+
+This protocol prevents the system from being evaluated only on favorable examples. A useful planner must both react when future collision risk is present and avoid unnecessary detours when a moving object is irrelevant to the route.
+
+\subsection{Ablation Logic}
+\label{subsec:ablation_logic}
+
+The ablation study removes or changes one component at a time:
+
+\begin{itemize}
+\item without prediction, the system is reduced to ordinary static A*;
+\item with prediction but without time, the system becomes conservative static-mask replanning;
+\item with prediction and time, the system becomes Space-Time A*;
+\item with sampling instead of grid search, the system is compared with RRT;
+\item with geometric transient tracks instead of semantic object labels, the system tests whether LiDAR-only motion cues are sufficient for navigation-level risk estimation.
+\end{itemize}
+
+The comparison therefore reports the capability added by each component rather than a universal planner ranking.
+
+\newpage
+\section{Experimental Results}
+\label{sec:results_final}
+
+\subsection{Mapping and Occupancy Grids}
+\label{subsec:results_mapping_final}
+
+\begin{table}[H]
+\centering
+\caption{Offline ICP summary for selected sessions.}
+\label{tab:icp_summary_final}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Session & ICP frames & Fitness mean & Mean error, m & Map points \\
+\midrule
+\texttt{S9} & 364 & 0.9991 & 0.0377 & 219,000 \\
+\texttt{lift} & 327 & 0.9990 & 0.0367 & 176,565 \\
+\texttt{run-3} & 332 & 0.9952 & 0.0591 & 201,000 \\
+\texttt{run-7} & 304 & 0.9954 & 0.0555 & 183,000 \\
+\texttt{stepa7} & 1,186 & 0.9982 & 0.0487 & 714,000 \\
+\texttt{stepa8} & 615 & 0.9977 & 0.0631 & 369,000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ICP results in Table~\ref{tab:icp_summary_final} show that the offline baseline produces usable maps across multiple sessions. The values are not presented as a final SLAM benchmark because there is no external ground truth or loop closure. Instead, they are used to verify that the accumulated maps are stable enough for occupancy-grid planning.
+
+\begin{table}[H]
+\centering
+\caption{Occupancy-grid statistics across selected sessions.}
+\label{tab:occupancy_summary_final}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Session & W & H & Free, \% & Occ., \% & Unknown, \% & Largest comp. \\
+\midrule
+\texttt{S9} & 370 & 96 & 11.6 & 15.3 & 73.1 & 3,456 \\
+\texttt{lift} & 255 & 253 & 9.3 & 9.7 & 81.0 & 4,904 \\
+\texttt{run-3} & 356 & 306 & 15.9 & 20.6 & 63.5 & 13,514 \\
+\texttt{run-7} & 261 & 493 & 15.0 & 16.4 & 68.6 & 12,595 \\
+\texttt{stepa7} & 368 & 466 & 11.0 & 21.7 & 67.2 & 14,992 \\
+\texttt{stepa8} & 325 & 631 & 10.3 & 17.7 & 72.0 & 16,815 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The large fraction of unknown cells in Table~\ref{tab:occupancy_summary_final} is expected for indoor LiDAR exploration: the grid covers the bounding box of the accumulated map, while the robot observes only the actually traversed regions. The planner conservatively treats unknown cells as non-traversable.
+
+\subsection{Static Planning Baselines}
+\label{subsec:results_static_planning_final}
+
+\begin{table}[H]
+\centering
+\caption{A* planning experiments on generated occupancy grids.}
+\label{tab:astar_results_final}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Session & Scenario & Length, m & Cells & Expanded & Time, ms \\
+\midrule
+\texttt{run2} & default & 236.12 & 972 & 39,615 & 166.82 \\
+\texttt{run2} & south-east & 171.19 & 707 & 21,121 & 84.97 \\
+\texttt{run2} & west-east & 257.59 & 1,081 & 44,696 & 177.67 \\
+\texttt{run2} & west-north & 214.13 & 889 & 20,681 & 79.31 \\
+\texttt{run-3} & west-east & 79.79 & 332 & 7,070 & 25.26 \\
+\texttt{stepa8} & south-north & 95.49 & 425 & 9,447 & 35.32 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{run-3_astar_west_east.png}
+\caption{A* route.}
+\label{fig:run3_astar_final}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{run-3_rrt_west_east.png}
+\caption{RRT route.}
+\label{fig:run3_rrt_final}
+\end{subfigure}
+\caption{A* and RRT baselines on the \texttt{run-3} west-east scenario.}
+\label{fig:astar_rrt_final}
+\end{figure}
+
+For the main \texttt{run-3} scenario, A* produced a 79.79 m path in 25.26 ms, while RRT produced a 96.75 m path in 9,255.77 ms. This supports using A* as the primary planner for the current grid-based representation.
+
+\subsection{Dynamic Obstacle Tracking}
+\label{subsec:results_dynamic_tracking_final}
+
+\begin{table}[H]
+\centering
+\caption{Dynamic-track summary across processed sessions.}
+\label{tab:dynamic_tracks_final}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Session & Frames & Clusters & Tracks & Best dur., s & Best dist., m & Best speed, m/s \\
+\midrule
+\texttt{stepa8} & 615 & 548 & 64 & 10.0 & 6.32 & 0.63 \\
+\texttt{stepa7} & 1,186 & 318 & 31 & 4.5 & 5.49 & 1.22 \\
+\texttt{run-3} & 332 & 99 & 13 & 13.5 & 14.87 & 1.10 \\
+\texttt{run-7} & 304 & 94 & 11 & 7.5 & 9.77 & 1.30 \\
+\texttt{S9} & 364 & 53 & 7 & 3.0 & 2.84 & 0.95 \\
+\texttt{lift} & 327 & 60 & 7 & 3.0 & 3.52 & 1.17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The main \texttt{run-3} track contains 20 observations over 13.5 seconds and covers 14.87 m with an average speed of 1.10 m/s. This speed is consistent with a compact indoor moving obstacle, although the current system does not assign semantic labels to tracked objects.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{run-3_dynamic_candidates.png}
+\caption{\texttt{run-3} selected track.}
+\label{fig:run3_dynamic_candidates_final}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{stepa8_multi_dynamic_tracks.png}
+\caption{\texttt{stepa8} multiple tracks.}
+\label{fig:stepa8_tracks_final}
+\end{subfigure}
+\caption{Dynamic obstacle detection examples.}
+\label{fig:dynamic_tracks_final_fig}
+\end{figure}
+
+\subsection{Prediction-Aware Replanning}
+\label{subsec:results_replanning_final}
+
+In the main experiment, the selected \texttt{run-3} track was predicted over a 4.0~s horizon with a 0.5~s step and a 0.8~m safety radius. The baseline west-east path intersects the predicted danger region, so the planner triggers conservative static-mask replanning. After inserting the predicted danger cells as temporary obstacles, the replanned route avoids the predicted region.
+
+\begin{table}[H]
+\centering
+\caption{Main prediction-aware replanning result for \texttt{run-3}.}
+\label{tab:main_replanning_final}
+\small
+\begin{tabular}{lr}
+\toprule
+Metric & Value \\
+\midrule
+Prediction horizon & 4.0 s \\
+Prediction step & 0.5 s \\
+Safety radius & 0.8 m \\
+Estimated prediction speed & 1.40 m/s \\
+Predicted danger cells & 267 \\
+Baseline path intersects danger zone & true \\
+Replanned path intersects danger zone & false \\
+Original remaining path length & 48.20 m \\
+Replanned path length & 113.47 m \\
+Expanded nodes during replanning & 6,327 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{run-3_replanning_from_detected_track_west_east.png}
+\caption{Main prediction-aware replanning result. The original route intersects the predicted dynamic obstacle region, while the replanned route avoids it.}
+\label{fig:main_replanning_final}
+\end{figure}
+
+The table includes two types of dynamic scenarios. Detected-track replanning rows use linked transient LiDAR tracks extracted from the recordings. Rows marked as \texttt{dynamic} or \texttt{compact} are retained as configured stress cases for testing replanning behavior on larger maps or stronger route-blocking situations.
+
+\begin{table}[H]
+\centering
+\caption{Dynamic replanning experiments across available scenarios.}
+\label{tab:replanning_summary_final}
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+Session & Scenario & Static base conflict & Static repl. conflict & Base rem., m & New, m & Expanded \\
+\midrule
+\texttt{run2} & dynamic & true & false & 82.75 & 409.13 & 42,734 \\
+\texttt{run2} & compact & true & false & 81.75 & 87.15 & 7,314 \\
+\texttt{run-3} & south-north & false & false & 14.18 & 14.18 & 620 \\
+\texttt{run-3} & west-east & true & false & 48.20 & 113.47 & 6,327 \\
+\texttt{run-7} & dynamic & true & false & 33.29 & 141.46 & 10,634 \\
+\texttt{stepa8} & south-north & true & false & 20.37 & 229.52 & 14,512 \\
+\texttt{stepa8} & west-east & false & false & 38.57 & 38.57 & 1,023 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The replanning results contain both conflict and no-conflict cases. This distinction is important because the task is not generic motion detection, but prediction-aware route evaluation. The planner should react only when predicted future occupancy conflicts with the route. Otherwise, the system would generate unnecessary detours in scenes where dynamic motion is present but irrelevant to the planned trajectory.
+
+\subsection{Space-Time A* Evaluation}
+\label{subsec:results_space_time_astar_final}
+
+The static danger-mask planner is intentionally conservative because it collapses predicted future occupancy into one static spatial mask. As a result, obstacle cells remain blocked even when the robot and obstacle would reach them at different times. Space-Time A* was therefore evaluated as a time-aware alternative~\cite{hart1968_astar,phillips2011_sipp}. Instead of planning only in the spatial grid, it searches over $(x,y,t)$ states and checks obstacle occupancy at the corresponding predicted time step.
+
+\begin{table}[H]
+\centering
+\caption{Space-Time A* evaluation on dynamic replanning scenarios.}
+\label{tab:space_time_astar_final}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llcccrrr}
+\toprule
+Session & Scenario & Static base coll. & Timed base coll. & ST coll. & Static repl., m & ST-A*, m & ST time, ms \\
+\midrule
+\texttt{run2} & dynamic & true & true & false & 409.13 & 90.47 & 13,994.54 \\
+\texttt{run2} & compact & true & true & false & 87.15 & 89.07 & 14,879.86 \\
+\texttt{run-3} & south-north & false & false & false & 14.18 & 14.89 & 251.62 \\
+\texttt{run-3} & west-east & true & false & false & 113.47 & 51.13 & 2,817.90 \\
+\texttt{run-7} & dynamic & true & true & false & 141.46 & 34.82 & 517.99 \\
+\texttt{run-7} & detected & false & false & false & 29.56 & 30.97 & 402.44 \\
+\texttt{run-7} & west-east & false & false & false & 88.37 & 92.84 & 14,211.20 \\
+\texttt{stepa8} & south-north & true & true & false & 229.52 & 22.17 & 426.40 \\
+\texttt{stepa8} & west-east & false & false & false & 38.57 & 40.33 & 682.81 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+The results in Table~\ref{tab:space_time_astar_final} show the main limitation of conservative static-mask replanning. In static-mask conflict cases, the spatial formulation overestimates future obstacle occupancy because it ignores when the obstacle is expected to occupy each cell. Space-Time A* separates spatial conflict from temporal conflict by evaluating occupancy at specific time indices. This distinction is central for dynamic navigation because collision risk depends not only on where an obstacle moves, but also on when the robot and obstacle occupy the same region.
+
+The clearest route-efficiency case is \texttt{stepa8} south-north: the static-mask replanned route is 229.52~m, while Space-Time A* finds a 22.17~m timed path with no predicted dynamic collision. The \texttt{run-3} west-east case illustrates a different effect: the static mask reports a spatial conflict, while the time-aware check shows that the robot can pass before the obstacle reaches the conflicting cells.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{run-3_space_time_astar_west_east.png}
+\caption{\texttt{run-3} west-east.}
+\label{fig:run3_space_time_final}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{stepa8_space_time_astar_south_north.png}
+\caption{\texttt{stepa8} south-north.}
+\label{fig:stepa8_space_time_final}
+\end{subfigure}
+\caption{Space-Time A* examples. The planner uses the same static occupancy grid but evaluates the predicted obstacle at specific time steps instead of converting the whole prediction into one static danger mask.}
+\label{fig:space_time_examples_final}
+\end{figure}
+
+The main cost of time-aware planning is computational complexity. Space-Time A* expands states in a larger grid-time search space than ordinary A*. Large maps such as \texttt{run2} and long routes such as \texttt{run-7} west-east require hundreds of thousands of expanded states and planning times above 10~s in the current unoptimized Python implementation. Therefore, the method is currently more suitable as an offline validation baseline than as a directly deployable real-time planner.
+
+\subsection{Ablation Study}
+\label{subsec:results_ablation}
+
+Table~\ref{tab:ablation_final} summarizes the main effect of each planning variant. The comparison is qualitative because the methods do not solve identical problems: static A* plans only in space, static-mask replanning adds predicted obstacle occupancy, and Space-Time A* plans in space and time.
+
+\begin{table}[H]
+\centering
+\caption{Ablation of the navigation pipeline components.}
+\label{tab:ablation_final}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.24\linewidth}p{0.23\linewidth}p{0.22\linewidth}p{0.22\linewidth}}
+\toprule
+Variant & What is enabled & Strength & Main limitation \\
+\midrule
+Static A* & Static occupancy grid only. & Fast, deterministic, easy to inspect. & Ignores moving obstacles and future collision risk. \\
+RRT & Sampling-based search on the same grid. & Provides a different planning baseline. & Slower and longer in the main tested scenario. \\
+Static-mask replanning & Dynamic track prediction converted into one danger mask. & Removes predicted spatial conflicts and is simple to integrate into a costmap. & Conservative because all future obstacle positions are blocked simultaneously. \\
+Space-Time A* & Dynamic obstacle masks indexed by time. & Directly models the temporal nature of moving obstacles. & More expensive in Python and requires optimization for live use. \\
+\texttt{Nav2}/\texttt{TRUCK} deployment reference & Existing goal execution infrastructure. & Practical deployment path on the robot. & Needs a custom prediction-aware layer and Ackermann-feasible trajectory generation. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ablation supports the main design decision. A* is sufficient as a static grid planner, but not as a dynamic-navigation method. Static-mask replanning removes predicted spatial conflicts with a conservative approximation. Space-Time A* is the closest implemented formulation to the stated topic because it checks where the obstacle will be when the robot reaches each cell.
+
+\newpage
+\section{Discussion}
+\label{sec:discussion_final}
+
+At the prototype level, the experiments support the stated hypothesis. A static route can be tested against a predicted dynamic obstacle region, and a route that intersects this region can be modified before execution. The result is not a complete autonomy stack, but it demonstrates the intended decision layer: route-level planning with short-horizon obstacle motion prediction on real LiDAR recordings.
+
+The central methodological result is the comparison between conservative static-mask replanning and time-aware Space-Time A* planning. Static-mask replanning is simple to implement because the predicted obstacle trajectory is collapsed into one spatial danger region. This makes it useful as a conservative safety mechanism, but it also explains its main failure mode: it may block cells that the obstacle occupies only before or after the robot would arrive. Space-Time A* addresses this issue by evaluating occupancy at the corresponding time step. The experiments therefore show that temporal reasoning can change the navigation decision, especially in cases where a static mask creates an unnecessarily long detour.
+
+The LiDAR-only perception model is intentionally geometric. The detector does not classify humans or object categories; it extracts transient clusters and tracks their motion. This is sufficient for the question studied in this work, because the planner only needs predicted occupied regions to evaluate route conflicts. Semantic labels may be useful in a larger human-aware navigation system, but they are not required for the current prediction-aware replanning experiment.
+
+The strongest practical limitation is that the evaluation is offline. The recorded data allow the perception, prediction, and planning stages to be tested reproducibly, but they do not validate the full sensing-to-control loop on the robot. For deployment, the prediction module should be integrated into the existing \texttt{ROS2}/\texttt{Nav2} workflow as a costmap layer, planner plugin, or supervisory safety checker~\cite{ros2_documentation,nav2_site}. In that setting, the module would decide whether a planned route should be modified before it is passed to the execution layer.
+
+Vehicle kinematics introduce a separate constraint. The \texttt{TRUCK} platform uses Ackermann steering and cannot execute arbitrary grid polylines as if it were a holonomic point robot. The planners evaluated here should therefore be interpreted as route-level planners over an occupancy grid. A live system would still need an Ackermann-aware planner or controller to enforce steering limits, curvature bounds, and minimum-turning-radius constraints.
+
+The motion model is also deliberately simple. Constant-velocity extrapolation is interpretable and sufficient for testing the planning interface, but it cannot represent abrupt stops, turns, acceleration, or multimodal future behavior. This makes the reported predictions suitable for short horizons and controlled interpretation, not for claiming general human-motion forecasting.
+
+Finally, time-aware planning is computationally more expensive than ordinary grid search. The current Space-Time A* implementation is written in Python and searches a discrete grid-time state space. It is useful as an offline validation baseline and as evidence that the correct planning variable is time-indexed occupancy, but live use would require an optimized implementation, a shorter local planning horizon, or a more specialized planner such as SIPP or D* Lite~\cite{phillips2011_sipp,koenig2002_dstar_lite}.
+
+\subsection{Failure Cases and Edge-Case Analysis}
+\label{subsec:failure_edge_cases}
+
+The experiments reveal several edge cases that are important for interpreting the results.
+
+\begin{itemize}
+\item \textbf{Overly conservative static masks}: in \texttt{run-3} west-east, the static-mask formulation forces a long detour even though the timed planner shows that the robot can traverse the corridor before the obstacle reaches the conflicting cells. This is the clearest example of why temporal reasoning changes the navigation decision.
+\item \textbf{Large-map computational cost}: \texttt{run2} and long \texttt{run-7} routes show that unoptimized Space-Time A* can require hundreds of thousands of expanded states. This is acceptable for offline validation but not yet acceptable for real-time deployment.
+\item \textbf{False or ambiguous dynamic clusters}: a transient LiDAR cluster may correspond to a person, operator, temporary object, or mapping artifact. The system treats such clusters geometrically as dynamic navigation obstacles.
+\item \textbf{No-conflict moving objects}: some scenarios contain dynamic tracks but no route conflict. These are not failures; they are negative controls demonstrating that the system should not replan just because motion is present somewhere in the map.
+\item \textbf{Grid path versus Ackermann execution}: a route can be collision-free in the occupancy grid but still contain turns that require smoothing or replanning for an Ackermann-steered robot.
+\item \textbf{Constant velocity}: short-horizon extrapolation works for smooth low-acceleration obstacle motion but can fail when an obstacle stops, turns, or accelerates abruptly.
+\end{itemize}
+
+These cases do not invalidate the result; they define the boundary of the current prototype. The central claim is limited to short-horizon prediction-aware replanning on recorded indoor LiDAR data.
+
+\subsection{Threats to Validity}
+\label{subsec:threats_validity}
+
+The main threats to validity are:
+
+\begin{itemize}
+\item \textbf{Internal validity}: ICP alignment errors and occupancy-grid discretization can influence both obstacle detection and path planning. This is mitigated by using multiple sessions and reporting map/grid statistics, but it is not eliminated.
+\item \textbf{Construct validity}: the project evaluates predicted collision risk using LiDAR-derived dynamic obstacles rather than semantically labeled dynamic objects. The reported results therefore concern prediction-aware navigation from geometric motion cues.
+\item \textbf{External validity}: all experiments are indoor recordings from the university environment. The results should not be assumed to generalize to outdoor scenes, dense crowds, or high-speed robots without additional testing.
+\item \textbf{Conclusion validity}: the implementation compares planners on available scenarios rather than on a large benchmark with ground truth. Therefore, the conclusion is framed as evidence for the correctness and usefulness of the pipeline, not as a universal planner ranking.
+\end{itemize}
+
+\newpage
+\section{Conclusion and Future Work}
+\label{sec:conclusion_final}
+
+This course project developed a LiDAR-based offline prototype for route-level robot navigation in a dynamic environment with obstacle motion prediction. The system processes real robot \texttt{MCAP} recordings~\cite{mcap_format}, builds occupancy grids~\cite{thrun2005_probabilistic_robotics}, plans static paths, detects transient moving obstacles, predicts their future positions, and replans routes when predicted danger regions intersect the original path.
+
+The experiments show two levels of dynamic planning. The static danger-mask planner demonstrates a conservative prediction-aware replanning mechanism. Space-Time A* then shows a more precise time-aware formulation: across the five scenarios where the static base route intersected the predicted danger region, it produced timed paths with no predicted timed occupancy conflict according to the generated time-indexed obstacle masks. In several cases, especially \texttt{run-3} west-east and \texttt{stepa8} south-north, it also avoided the excessively long detours produced by the conservative static-mask formulation.
+
+Future work should focus on:
+\begin{itemize}
+\item live \texttt{ROS2}/\texttt{Nav2} integration with the \texttt{TRUCK} platform and the existing \texttt{Foxglove} go-to-point interface~\cite{ros2_documentation,nav2_site,foxglove_studio};
+\item implementing the prediction module as a \texttt{Nav2} costmap layer, planner plugin, or supervisory safety checker;
+\item adding Ackermann-aware trajectory generation using Hybrid A*, a state-lattice planner, or curvature-constrained path smoothing;
+\item extending the constant-velocity predictor with uncertainty-aware or learning-based trajectory models;
+\item optimizing Space-Time A* or comparing it with SIPP and D* Lite for live local replanning~\cite{phillips2011_sipp,koenig2002_dstar_lite};
+\item evaluating the system in controlled live scenarios with moving dynamic obstacles near the robot.
+\end{itemize}
+
+\newpage
+\printbibliography[heading=bibintoc]
+
+\newpage
+\appendix
+\input{draft_experimental_appendix}
+
+\end{document}

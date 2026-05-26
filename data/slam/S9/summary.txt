@@ -1,0 +1,17 @@
+dataset=S9
+input_dir=data/processed/S9/npy
+split_mode=contiguous
+timestamps_csv=data/slam/S9/timing/lidar_timestamps.csv
+total_frames=1820
+train_frames=1274
+val_frames=182
+test_frames=364
+points_min=8208
+points_max=12417
+points_mean=10269.6
+timestamped_frames=1820
+duration_s=181.899759
+dt_mean_s=0.100000
+dt_min_s=0.097356
+dt_max_s=0.102409
+hz_mean=10.000

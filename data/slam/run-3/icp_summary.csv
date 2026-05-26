@@ -1,0 +1,3 @@
+run,split,frames,fitness_mean,fitness_min,mean_error_mean,mean_error_max,map_points,final_x,final_y,final_yaw_rad,max_points,max_correspondence
+icp_baseline_test,test,332,0.9950,0.9766,0.0432,0.0518,102000,-3.9318,-0.2958,-0.1165,5000,1.0
+icp_baseline_all_stride5,all,332,0.9952,0.9798,0.0591,0.0864,201000,-5.5249,21.0238,-1.9933,5000,1.5

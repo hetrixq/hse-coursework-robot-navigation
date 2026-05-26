@@ -1,0 +1,17 @@
+dataset=lift
+input_dir=data/processed/lift/npy
+split_mode=contiguous
+timestamps_csv=data/slam/lift/timing/lidar_timestamps.csv
+total_frames=1632
+train_frames=1142
+val_frames=163
+test_frames=327
+points_min=1426
+points_max=14679
+points_mean=7389.9
+timestamped_frames=1632
+duration_s=163.099584
+dt_mean_s=0.100000
+dt_min_s=0.098395
+dt_max_s=0.101493
+hz_mean=10.000

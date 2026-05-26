@@ -1,0 +1,53 @@
+{
+  "grid": "data/navigation/livox-2026-03-26-run2_0/occupancy_grid.npy",
+  "width": 657,
+  "height": 720,
+  "free_cells": 80743,
+  "occupied_cells": 114549,
+  "free_ratio": 0.17068958227634026,
+  "components": 693,
+  "largest_component_cells": 52389,
+  "largest_component_ratio_of_free": 0.648836431641133,
+  "candidate_points": {
+    "west": {
+      "cell": [
+        5,
+        225
+      ],
+      "world": [
+        -116.62449493408204,
+        -66.64020385742188
+      ]
+    },
+    "east": {
+      "cell": [
+        651,
+        551
+      ],
+      "world": [
+        12.57550506591798,
+        -1.4402038574218636
+      ]
+    },
+    "south": {
+      "cell": [
+        374,
+        36
+      ],
+      "world": [
+        -42.824494934082026,
+        -104.44020385742188
+      ]
+    },
+    "north": {
+      "cell": [
+        459,
+        714
+      ],
+      "world": [
+        -25.824494934082026,
+        31.15979614257813
+      ]
+    }
+  }
+}

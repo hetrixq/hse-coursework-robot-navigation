@@ -1,0 +1,17 @@
+dataset=run-3
+input_dir=data/processed/run-3/npy
+split_mode=contiguous
+timestamps_csv=data/slam/run-3/timing/lidar_timestamps.csv
+total_frames=1660
+train_frames=1162
+val_frames=166
+test_frames=332
+points_min=12470
+points_max=16202
+points_mean=15064.4
+timestamped_frames=1660
+duration_s=165.900322
+dt_mean_s=0.100000
+dt_min_s=0.096620
+dt_max_s=0.103195
+hz_mean=10.000

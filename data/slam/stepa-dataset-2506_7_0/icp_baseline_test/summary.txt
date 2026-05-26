@@ -1,0 +1,14 @@
+manifest=data/slam/stepa-dataset-2506_7_0/manifest.csv
+split=test
+frames=1186
+stride=1
+max_points=5000
+max_correspondence=1.0
+fitness_mean=0.9989
+fitness_min=0.9896
+mean_error_mean=0.0318
+mean_error_max=0.0623
+map_points=357000
+final_x=6.6498
+final_y=15.6671
+final_yaw_rad=-1.1311

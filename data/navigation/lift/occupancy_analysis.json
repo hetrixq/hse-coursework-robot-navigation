@@ -1,0 +1,53 @@
+{
+  "grid": "data/navigation/lift/occupancy_grid.npy",
+  "width": 255,
+  "height": 253,
+  "free_cells": 5986,
+  "occupied_cells": 6251,
+  "free_ratio": 0.0927846237309153,
+  "components": 11,
+  "largest_component_cells": 4904,
+  "largest_component_ratio_of_free": 0.8192449047778149,
+  "candidate_points": {
+    "west": {
+      "cell": [
+        5,
+        177
+      ],
+      "world": [
+        -24.016886138916014,
+        4.928560256958008
+      ]
+    },
+    "east": {
+      "cell": [
+        197,
+        160
+      ],
+      "world": [
+        14.383113861083984,
+        1.5285602569580092
+      ]
+    },
+    "south": {
+      "cell": [
+        168,
+        54
+      ],
+      "world": [
+        8.583113861083987,
+        -19.671439743041994
+      ]
+    },
+    "north": {
+      "cell": [
+        145,
+        233
+      ],
+      "world": [
+        3.983113861083986,
+        16.12856025695801
+      ]
+    }
+  }
+}

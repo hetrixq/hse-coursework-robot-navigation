@@ -1,0 +1,10 @@
+frames=268
+raw_points_total=5351712
+processed_points_total=3743672
+reduction_total_percent=30.05
+reduction_min_percent=24.53
+reduction_max_percent=33.54
+reduction_mean_percent=30.05
+processed_points_min=13271
+processed_points_max=15084
+processed_points_mean=13968.9

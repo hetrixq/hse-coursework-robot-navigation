@@ -1,0 +1,29 @@
+{
+  "manifest": "data/slam/lift/manifest.csv",
+  "trajectory": "data/slam/lift/icp_baseline_all_stride5/trajectory.csv",
+  "grid": "data/navigation/lift/occupancy_grid.npy",
+  "processed_frames": 327,
+  "clusters": 60,
+  "tracks": 7,
+  "best_track": {
+    "track_id": 0,
+    "frames": 6,
+    "start_frame": 1390,
+    "end_frame": 1420,
+    "duration_s": "3.000",
+    "distance_m": "3.518",
+    "speed_mps": "1.173",
+    "score_sum": "374.948"
+  },
+  "parameters": {
+    "min_z": 0.1,
+    "max_z": 2.1,
+    "min_range": 0.5,
+    "max_range": 18.0,
+    "min_cluster_cells": 2,
+    "max_cluster_cells": 250,
+    "min_cluster_points": 8,
+    "max_link_speed": 3.5,
+    "min_track_length": 3
+  }
+}

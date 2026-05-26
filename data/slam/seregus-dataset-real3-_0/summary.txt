@@ -1,0 +1,17 @@
+dataset=seregus-dataset-real3-_0
+input_dir=data/processed/seregus-dataset-real3-_0/npy
+split_mode=contiguous
+timestamps_csv=data/slam/seregus-dataset-real3-_0/timing/lidar_timestamps.csv
+total_frames=214
+train_frames=149
+val_frames=21
+test_frames=44
+points_min=14360
+points_max=15684
+points_mean=15027.3
+timestamped_frames=214
+duration_s=21.299999
+dt_mean_s=0.100000
+dt_min_s=0.098161
+dt_max_s=0.101796
+hz_mean=10.000

@@ -1,0 +1,136 @@
+\section{Experimental Appendix}
+\label{sec:experimental_appendix}
+
+This appendix contains supporting artifacts from the offline LiDAR navigation experiments. It documents the processed sessions and representative intermediate outputs without duplicating the full set of generated figures from the repository.
+
+\subsection{Dataset Catalog}
+\label{subsec:appendix_dataset_catalog}
+
+\begin{table}[H]
+    \centering
+    \caption{Compact catalog of processed sessions and their experimental role.}
+    \label{tab:appendix_dataset_catalog}
+    \small
+    \begin{tabular}{p{0.20\linewidth}p{0.16\linewidth}p{0.20\linewidth}p{0.34\linewidth}}
+        \toprule
+        Session & Duration & Main artifacts & Role in experiments \\
+        \midrule
+        \texttt{S9} & 181.90 s & map, grid, tracks & Additional indoor route with a short dynamic track. \\
+        \texttt{lift} & 163.10 s & map, grid, tracks & Compact indoor area; preprocessing and short-track check. \\
+        \texttt{run-3} & 165.90 s & full pipeline & Main experiment: map, A*, RRT, dynamic track, prediction, replanning, and Space-Time A*. \\
+        \texttt{run-4}, \texttt{run-5} & 24.60--26.70 s & map, grid, tracks & Short auxiliary recordings with limited dynamic evidence. \\
+        \texttt{run-7} & 151.90 s & map, grid, tracks, replanning & Secondary dynamic-scene experiment and route-conflict check. \\
+        \texttt{stepa7} & 592.50 s & map, grid, tracks & Long recording used for mapping and dynamic-track extraction checks. \\
+        \texttt{stepa8} & 307.30 s & map, grid, tracks, replanning & Dense dynamic session; secondary replanning and Space-Time A* case. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Preprocessing, Mapping, and Grid Checks}
+\label{subsec:appendix_preprocessing_mapping_grid}
+
+The figures in this subsection show representative intermediate artifacts. They verify that preprocessing preserves corridor-scale geometry, that ICP produces usable accumulated maps, and that the resulting occupancy grids provide a conservative planning representation.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{processed_run_4/run4_mid_bev_frame_000123.png}
+        \caption{Processed BEV frame for \texttt{run-4}.}
+        \label{fig:appendix_run4_bev}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{slam_run_7/icp_all_stride5_map_bev.png}
+        \caption{Accumulated ICP map for \texttt{run-7}.}
+        \label{fig:appendix_run7_map}
+    \end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{stepa7_occupancy_grid.png}
+        \caption{Occupancy grid for \texttt{stepa7}.}
+        \label{fig:appendix_stepa7_grid}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{livox-2026-03-26-run2_0_occupancy_grid.png}
+        \caption{Occupancy grid for \texttt{run2}.}
+        \label{fig:appendix_run2_grid}
+    \end{minipage}
+\end{figure}
+
+The grids contain large unknown regions because the robot observes only its driven route and nearby geometry. The planners therefore search through observed free cells rather than through the full bounding box of the accumulated map.
+
+\subsection{Dynamic Tracks and Replanning Cases}
+\label{subsec:appendix_tracks_replanning}
+
+The transient detector produces geometric tracks rather than semantic human labels. The following examples document that linked dynamic observations were obtained on multiple sessions and then used in prediction-aware replanning experiments.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{S9_multi_dynamic_tracks.png}
+        \caption{Dynamic tracks in \texttt{S9}.}
+        \label{fig:appendix_s9_tracks}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{stepa8_dynamic_candidates.png}
+        \caption{Dynamic candidates in \texttt{stepa8}.}
+        \label{fig:appendix_stepa8_candidates}
+    \end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{livox-2026-03-26-run2_0_dynamic_replanning.png}
+        \caption{Large dynamic replanning detour in \texttt{run2}.}
+        \label{fig:appendix_run2_dynamic_replanning}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{run-7_dynamic_replanning.png}
+        \caption{Replanning case in \texttt{run-7}.}
+        \label{fig:appendix_run7_dynamic_replanning}
+    \end{minipage}
+\end{figure}
+
+\subsection{Additional Space-Time A* Cases}
+\label{subsec:appendix_space_time_gallery}
+
+The main text reports the quantitative comparison between static-mask replanning and Space-Time A*. The figures below add two supporting cases: one secondary dynamic scenario and one large-map stress case.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{run-7_space_time_astar_dynamic.png}
+        \caption{Space-Time A* for \texttt{run-7} dynamic scenario.}
+        \label{fig:appendix_run7_space_time}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{livox-2026-03-26-run2_0_space_time_astar_dynamic.png}
+        \caption{Space-Time A* for the large \texttt{run2} dynamic scenario.}
+        \label{fig:appendix_run2_space_time}
+    \end{minipage}
+\end{figure}
+
+\subsection{Interpretation of Auxiliary Cases}
+\label{subsec:appendix_negative_cases}
+
+Short recordings such as \texttt{run-4} and \texttt{run-5} are not primary evaluation scenarios because they contain fewer dynamic tracks and reduced route diversity. They are retained only as auxiliary checks for preprocessing, occupancy-grid generation, and transient obstacle extraction.
+
+Some static-mask replanning cases produce long detours when predicted danger regions block narrow corridors or critical passages. These cases are useful because they show the sensitivity of conservative replanning to safety-radius and prediction-horizon parameters. They also motivate the time-aware Space-Time A* formulation evaluated in the main text.

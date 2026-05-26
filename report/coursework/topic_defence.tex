@@ -1,0 +1,254 @@
+\documentclass[a4paper,12pt]{extarticle}
+\usepackage{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[main=english,russian]{babel}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{colortbl}
+\usepackage{tikz}
+\usepackage{pgf}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{indentfirst}
+\usepackage[
+backend=biber,
+style=numeric,
+urldate=long,
+maxbibnames=99
+]{biblatex}
+\addbibresource{refs.bib}
+\usepackage[colorlinks,citecolor=blue,linkcolor=blue,bookmarks=false,hypertexnames=true, urlcolor=blue]{hyperref} 
+\usepackage{indentfirst}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage[flushleft]{threeparttable}
+\usepackage{tablefootnote}
+
+\usepackage{chngcntr} % нумерация графиков и таблиц по секциям
+\counterwithin{table}{section}
+\counterwithin{figure}{section}
+
+\graphicspath{{graphics/}} %путь к рисункам
+
+\makeatletter
+% \renewcommand{\@biblabel}[1]{#1.} % Заменяем библиографию с квадратных скобок на точку:
+\makeatother
+
+\geometry{left=2.5cm}% левое поле
+\geometry{right=1.0cm}% правое поле
+\geometry{top=2.0cm}% верхнее поле
+\geometry{bottom=2.0cm}% нижнее поле
+\setlength{\parindent}{1.25cm}
+\renewcommand{\baselinestretch}{1.5} % междустрочный интервал
+
+
+\newcommand{\bibref}[3]{\hyperlink{#1}{#2 (#3)}} % biblabel, authors, year
+\addto\captionsrussian{\def\refname{Список литературы (или источников)}} 
+
+\renewcommand{\theenumi}{\arabic{enumi}}% Меняем везде перечисления на цифра.цифра
+\renewcommand{\labelenumi}{\arabic{enumi}}% Меняем везде перечисления на цифра.цифра
+\renewcommand{\theenumii}{.\arabic{enumii}}% Меняем везде перечисления на цифра.цифра
+\renewcommand{\labelenumii}{\arabic{enumi}.\arabic{enumii}.}% Меняем везде перечисления на цифра.цифра
+\renewcommand{\theenumiii}{.\arabic{enumiii}}% Меняем везде перечисления на цифра.цифра
+\renewcommand{\labelenumiii}{\arabic{enumi}.\arabic{enumii}.\arabic{enumiii}.}% Меняем везде перечисления на цифра.цифра
+
+\begin{document}
+\input{title_kr}% это титульный лист - выберите подходящий вам из имеющихся в проекте вариантов (kr - курсовая работа у 3 курса, vkr - выпускная квалификационная работа у 4 курса)
+\newpage
+\setcounter{page}{2}
+
+{
+	\hypersetup{linkcolor=black}
+	\tableofcontents
+}
+
+\newpage
+
+\newpage
+\section*{Annotation} 
+\addcontentsline{toc}{section}{Annotation}  % add Annotation to Table of Contents
+Robot navigation in dynamic environments is one of the key challenges of modern robotics, since real-world operating conditions involve obstacles with changing and partially unpredictable behavior, primarily humans. Despite the existence of local planning and collision avoidance methods, many of them are focused on reacting to the current state of the environment and make limited use of information about the future motion of obstacles.
+
+This paper describes the development of a robot navigation algorithm for dynamic environments using motion prediction of surrounding objects. The work analyzes and compares various approaches to obstacle trajectory prediction based on kinematic and probabilistic models, as well as methods for integrating these predictions into real-time local trajectory planning algorithms. It is expected that the results of this work will help evaluate the applicability of motion prediction methods for improving the safety and efficiency of mobile robot navigation in dynamically changing environments.
+
+
+\section*{\foreignlanguage{russian}{Аннотация}}   % this is how to use russian
+\foreignlanguage{russian}{
+    Навигация роботов в непостоянной среде является одной из ключевых задач современной робототехники, поскольку настоящие условия эксплуатации предполагают наличие препятствий с изменяющимся и частично непредсказуемым поведением, прежде всего людей. Несмотря на существующие методы локального планирования и избегания столкновений, многие из них ориентированы на реакцию на текущее состояние среды и в ограниченной степени используют информацию о будущем движении препятствий.
+
+    В данной курсовой работе рассматривается разработка алгоритма навигации робота в непостоянной среде с использованием предсказания движения посторонних объектов. В рамках работы анализируются и сравниваются различные подходы к предсказанию траекторий препятствий, основанные на кинематических и вероятностных моделях, а также способы их интеграции с алгоритмами локального планирования траектории в реальном времени. Предполагается, что результаты работы позволят оценить применимость методов предсказания движения препятствий для повышения безопасности и эффективности навигации мобильных роботов в условиях динамически изменяющейся обстановки.
+}
+
+\section*{Keywords}
+Robot navigation, dynamic environment, obstacle motion prediction, machine learning, LiDAR data processing, local path planning, SBC
+\pagebreak
+
+\section{Introduction}
+
+Mobile robotics is a fast developing space that combines advances in mechanics, control theory, sensors and artificial intelligence to enable autonomous systems to operate in real-world environments.
+Modern mobile robots are increasingly deployed outside controlled laboratory settings and are expected to perform complex tasks with minimal human supervision~\cite{macenski2022_ros2_science_robotics}.
+This trend places strict requirements on the autonomy, safety and robustness of robotic systems, particularly in environments shared with humans.
+
+Mobile robot navigation in dynamic environments remains a fundamental problem in modern robotics~\cite{mohanan2018_dynamic_navigation_survey}. Real-world operating conditions typically involve the presence of moving obstacles with changing and partially unpredictable behavior, most notably humans~\cite{rudenko2019_human_trajectory_survey}.
+Ensuring safe and efficient robot motion in such environments is critical for a wide range of applications, including service robots, autonomous delivery systems, and robots operating in shared human-robot spaces.
+
+Traditional navigation approaches are often based on local planning and reactive obstacle avoidance, relying primarily on the current state of the environment~\cite{fox1997_dynamic_window,rosmann2017_teb}.
+While these methods can be effective in simple or moderately dynamic scenarios, they frequently fail to anticipate future interactions with moving obstacles, which may lead to unsafe maneuvers, inefficient paths, or emergency stops.
+As the complexity and density of dynamic environments increase, the limitations of purely reactive navigation strategies become more pronounced~\cite{mamedova2022_dynamic_planning_survey}.
+
+Recent advances in sensing technologies, such as LiDAR~\cite{braunl2020_lidar_sensors} and vision systems, along with the availability of embedded computing platforms equipped with GPUs~\cite{nvidia_jetson_cuda},
+have created new opportunities for incorporating motion prediction into robot navigation. Machine learning methods can enable the extraction of meaningful patterns from sensor data and provide tools for estimating the future motion of dynamic obstacles~\cite{zhang2023_prescient_navigation_mmp_mpc}.
+However, many existing approaches rely on computationally expensive models or are tailored to specific cases, limiting their applicability in real-time systems deployed on resource-constrained robotic platforms.
+
+The main problem is the development of a navigation approach that integrates obstacle motion prediction into local path planning while maintaining real-time performance and practical implementability. In particular, the project focuses on analyzing and comparing kinematic and probabilistic prediction methods, including machine learning-based techniques, and investigating their integration with local trajectory planning algorithms under realistic sensing and computational constraints.
+
+The objective of this work is to design and evaluate a robot navqigation algorithm capable of using predicted obstacle motion to improve safety and efficiency in dynamic environments. The system targets resource-constrained onboard computing, with GPU acceleration where available, to process sensor data from LiDAR and, when applicable, vision-based inputs.
+\newpage
+
+\section{Overview}
+The navigation task considered in this course project is addressed through a modular algorithmic structure that integrates perception, motion prediction, and local path planning. The overall goal of the algorithm is to enable safe and efficient robot motion in a dynamic environment by incorporating information about the predicted movement of surrounding obstacles into the planning process.
+
+The proposed navigation algorithm consists of several interconnected components, each responsible for a specific stage of the navigation pipeline. These components operate sequentially and are continuously updated as new sensor data becomes available, enabling real-time adaptation to changes in the environment.
+
+\subsection{Perception and Sensor Processing}
+The perception component is responsible for acquiring and processing sensor data obtained from onboard sensors, such as LiDAR~\cite{braunl2020_lidar_sensors} and, where applicable, vision-based systems. This module detects static and dynamic obstacles in the environment and estimates their current positions. Due to sensor noise and partial observability, the obtained measurements are considered uncertain and serve as input for subsequent processing stages.
+
+\subsection{Obstacle Motion Estimation and Prediction}
+The obstacle motion prediction component estimates the future motion of detected dynamic obstacles over a finite time horizon. This module uses kinematic, probabilistic, and machine learning-based approaches to predict possible future positions of moving objects~\cite{rudenko2019_human_trajectory_survey,zhang2023_prescient_navigation_mmp_mpc}.
+The uncertainty of the prediction is explicitly accounted for by representing the future locations of obstacles as areas of potential risk rather than precise trajectories. The output of this component is used to inform the planning process about potential future collisions.
+
+\subsection{Local Path Planning}
+The local path planning component generates feasible motion commands for the robot based on the current state of the environment and predicted motion of obstacles~\cite{brito2019_mpc_collision_avoidance}. The possible trajectories or control actions are evaluated in terms of safety, goal achievement, and smooth motion, taking into account the robot's kinematic constraints~\cite{fox1997_dynamic_window}.
+
+\subsection{Decision-Making and Control}
+The decision-making and control component is responsible for selecting and executing the most appropriate control action proposed by the local planner. This module converts the selected path or motion command into low-level control signals, such as translational and rotational velocities, which are sent to the robot's actuators~\cite{ros2_documentation}. The decision-making process is implemented in a closed-loop manner and is continuously updated in each control cycle, allowing the robot to respond to changes in the environment and detect or predict the movement of new obstacles~\cite{macenski2022_ros2_science_robotics}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{graphics/image.png}
+    \caption{Functional architecture of the autonomous robot navigation system including perception, motion prediction, local planning, and control modules.}
+    \label{fig:navigation_architecture}
+\end{figure}
+
+\newpage
+
+\section{Overview of Existing Solutions and Methods}
+This section reviews existing software solutions and commonly used approaches for mobile robot navigation in dynamic environments~\cite{mohanan2018_dynamic_navigation_survey, mamedova2022_dynamic_planning_survey}. The goal is to identify which components can be reused in the proposed project and which limitations motivate the development of a dedicated prototype that integrates motion prediction with real-time local planning under embedded computational constraints~\cite{brito2019_mpc_collision_avoidance,zhang2023_prescient_navigation_mmp_mpc}.
+
+\subsection{Classical Navigation Software: ROS Navigation Stack and Local Planners}
+A widely used baseline for mobile robot navigation is the ROS navigation stack (and its modern counterpart \texttt{Nav2}), which typically combines a global planner, a local planner, and a costmap-based representation of the environment~\cite{ros2_documentation}. Common local planning algorithms include Dynamic Window Approach (\texttt{DWA}) and Timed Elastic Band (\texttt{TEB}), which generate feasible velocity commands while avoiding obstacles~\cite{ros_teb_local_planner}. In practice, these planners are effective for static or moderately dynamic environments, but they predominantly rely on the current sensor observations and treat moving obstacles as instantaneous obstacles without explicitly predicting their future motion~\cite{mohanan2018_dynamic_navigation_survey}. As a result, purely reactive behavior may lead to conservative motion, frequent stops, or unsafe interactions in environments with humans and other dynamic agents, especially when obstacle motion is fast or non-trivial~\cite{rudenko2019_human_trajectory_survey,stratton2025_effects_prediction_quality, mamedova2022_dynamic_planning_survey}.
+
+\subsection{Dynamic Obstacle Avoidance with Prediction: VO/ORCA and Predictive Control}
+To address the limitations of purely reactive planning, several approaches incorporate prediction of obstacle motion into the planning stage~\cite{mohanan2018_dynamic_navigation_survey}. Velocity Obstacle (\texttt{VO}) methods and reciprocal formulations (e.g., \texttt{ORCA}) model collision avoidance in velocity space by restricting admissible robot velocities based on obstacle motion~\cite{vandenberg2011_orca}. Such methods can be efficient and analytically grounded, but their practical performance depends on the quality of obstacle state estimation and on assumptions about obstacle behavior (e.g., reciprocity, bounded acceleration, or smooth motion)~\cite{vandenberg2011_orca}. In more complex scenarios, these assumptions may be violated by humans whose behavior can be abrupt or context-dependent~\cite{rudenko2019_human_trajectory_survey}.
+
+Another prominent line of work integrates motion prediction with Model Predictive Control (\texttt{MPC}) or trajectory optimization~\cite{brito2019_mpc_collision_avoidance}. These approaches can explicitly plan over a finite horizon and incorporate safety constraints against predicted obstacle trajectories, often improving safety and smoothness compared to purely reactive methods~\cite{zhang2023_prescient_navigation_mmp_mpc}. However, \texttt{MPC}-based solutions frequently involve higher computational cost, require careful tuning, and may depend on complex prediction models~\cite{brito2019_mpc_collision_avoidance}. This makes straightforward deployment on resource-constrained platforms more challenging and motivates research into practical real-time variants and system-level optimizations~\cite{nvidia_jetson_cuda}.
+
+\subsection{Obstacle Motion Prediction: From Kinematic Models to Machine Learning}
+Obstacle motion prediction methods range from simple kinematic models to data-driven machine learning approaches~\cite{rudenko2019_human_trajectory_survey}. Kinematic models (e.g., constant velocity or constant acceleration) are computationally lightweight and interpretable, which is beneficial for real-time robotics, but they may perform poorly under abrupt changes in human motion~\cite{rudenko2019_human_trajectory_survey}. Probabilistic models and filtering approaches (e.g., Kalman-based tracking) provide uncertainty estimates that can be used for risk-aware planning~\cite{mohanan2018_dynamic_navigation_survey}. Recent machine learning approaches attempt to predict human trajectories more accurately, including multi-modal prediction in crowded scenes~\cite{rudenko2019_human_trajectory_survey,zhang2023_prescient_navigation_mmp_mpc}. While these methods can capture complex motion patterns, they often require non-trivial training pipelines, careful dataset selection, and sufficient compute for inference, which may be constrained on embedded hardware~\cite{stratton2025_effects_prediction_quality,nvidia_jetson_cuda}.
+
+\subsection{Perception and Embedded Deployment Constraints}
+In real robotic systems, reliable navigation in dynamic environments depends heavily on perception quality. LiDAR-based pipelines are commonly used for obstacle detection and tracking due to robustness to lighting conditions and the availability of geometric measurements~\cite{mohanan2018_dynamic_navigation_survey}. Vision-based systems can provide complementary cues, but may increase computational load and introduce sensitivity to illumination and scene complexity~\cite{rudenko2019_human_trajectory_survey}. Deploying prediction and planning on embedded platforms such as NVIDIA Jetson introduces additional constraints: real-time requirements must be met while balancing sensor processing, machine learning inference, and planning computation~\cite{nvidia_jetson_cuda}. GPU acceleration (\texttt{CUDA}) can significantly improve throughput for perception and ML inference, but it also requires careful system design, memory management, and pipeline optimization~\cite{nvidia_jetson_cuda}.
+
+\subsection{Gap Analysis and Motivation for the Proposed System}
+Existing navigation stacks provide robust baselines for static or mildly dynamic environments, but often lack explicit integration of obstacle motion prediction into the local planning loop~\cite{mohanan2018_dynamic_navigation_survey}. Prediction-aware methods (\texttt{VO}/\texttt{ORCA}, \texttt{MPC}-based planners, and ML predictors) demonstrate strong results in research settings, yet practical deployment may be limited by computational complexity, strong behavioral assumptions, or the need for specialized perception pipelines~\cite{vandenberg2011_orca,brito2019_mpc_collision_avoidance,zhang2023_prescient_navigation_mmp_mpc,rudenko2019_human_trajectory_survey}. Therefore, there is a practical need for an integrated navigation prototype that:
+\begin{itemize}
+  \item processes LiDAR (and optionally vision) data to detect and track dynamic obstacles in real time;
+  \item incorporates motion prediction (including machine learning methods where appropriate) together with uncertainty handling;
+  \item integrates prediction outputs into local planning to improve safety and motion smoothness;
+  \item targets embedded GPU platforms (e.g., NVIDIA Jetson with \texttt{CUDA}) and prioritizes real-time performance and reproducibility.
+\end{itemize}
+This project is positioned as a software-oriented contribution: an implementable navigation system prototype that connects perception, prediction, and local planning into a single pipeline and provides a basis for systematic evaluation and demonstration in dynamic human-populated scenarios~\cite{zhang2023_prescient_navigation_mmp_mpc}.
+\newpage
+
+\section{Plan of the Upcoming Work}
+
+The further development of the course project is organized as a sequence of stages aimed at designing, implementing, and evaluating the proposed navigation algorithm. Each stage corresponds to one or more components of the navigation pipeline described in the Overview section.
+
+\subsection{Analysis of Existing Approaches}
+At the first stage, existing methods for mobile robot navigation in dynamic environments will be reviewed and analyzed~\cite{mohanan2018_dynamic_navigation_survey, mamedova2022_dynamic_planning_survey}. The analysis will include classical reactive navigation approaches, prediction-based methods, and recent machine learning techniques for obstacle motion estimation. The goal of this stage is to identify the advantages and limitations of existing solutions and to justify the choice of methods used in the proposed algorithm.
+
+\subsection{Design of the Perception Module}
+This stage focuses on the design of the perception module responsible for processing sensor data. Methods for LiDAR data preprocessing, obstacle detection, and tracking will be investigated. If vision-based inputs are used, basic image or video processing techniques will be considered. The outcome of this stage is a reliable representation of static and dynamic obstacles suitable for real-time processing.
+
+\subsection{Development of Obstacle Motion Prediction Methods}
+At this stage, different approaches to obstacle motion estimation and prediction will be studied and implemented~\cite{rudenko2019_human_trajectory_survey}. This includes kinematic models, probabilistic prediction techniques, and selected machine learning-based methods~\cite{zhang2023_prescient_navigation_mmp_mpc}. Particular attention will be paid to modeling prediction uncertainty and representing future obstacle positions as regions of potential risk.
+
+\subsection{Integration with Local Path Planning}
+The predicted obstacle motion will be integrated into a local path planning algorithm~\cite{brito2019_mpc_collision_avoidance}. Candidate trajectories or control actions will be generated and evaluated based on safety, goal progression, and smoothness criteria. The planner will be designed to respect the robot's kinematic constraints and to operate under real-time requirements.
+
+\subsection{Decision Making and Control Loop}
+This stage involves the development of a closed-loop decision-making and control process. The system will repeatedly update perception, prediction, and planning components at each control cycle, allowing the robot to adapt its motion to changes in the environment. Low-level control commands will be generated and prepared for execution on the target robotic platform.
+
+\subsection{Experimental Evaluation and Validation}
+Finally, the proposed navigation algorithm will be evaluated in a simulated environment with dynamic obstacles. Test scenarios will include different types of obstacle motion, such as crossing and head-on interactions. The performance of the system will be assessed using safety, efficiency, and computational performance metrics~\cite{stratton2025_effects_prediction_quality}.
+
+\subsection{Final Analysis and Reporting}
+The final stage consists of analyzing the experimental results, discussing the strengths and limitations of the proposed approach, and preparing the final version of the course project report. Potential directions for further improvements and future research will also be outlined.
+
+
+% \section{Examples} 
+% \subsection{Citations}
+
+% Citations within the text should be based on the \texttt{biblatex} package, for example~\cite{chirkova18}. Do not forget to include the journal or conference name and year into the paper description in the .bib file. Please note that different formats in .bib file are used for papers from different sources: a journal paper~\cite{ctan}, a conference paper~\cite{chirkova18}, a book~\cite{knuth-acp}, a book chapter~\cite{knuth-fa}. If a paper has not yet been published anywhere and only posted on arXiv, then you can also refer to it~\cite{chirkova18_arxiv} (but it is preferable to refer to the published version if it already exists).
+% If you want to cite an URL, you can either add it to the bibliography~\cite{knuthwebsite} (recommended if you have a lot of URL citations due to the nature of your project), or use the footnote\footnote{Books are available at \url{http://www-cs-faculty.stanford.edu/~uno/abcde.html} (visited on May 16, 2013)}. Do not forget to indicate the date of access when citing online resources since, unlike published papers, these resources can change at any time.
+
+% \subsection{Figures}
+
+% \begin{figure}[ht]
+% 	\centering
+% 	\includegraphics[width=0.7\textwidth]{example.pdf}
+% 	\caption{Example plot. Here you should write an explaining caption (short but sufficient to understand the main idea of the plot).}
+% 	\label{fig:by_epochs}
+% \end{figure}
+
+% All figures in the text must have captions and you must refer to them in the text. For example, Figure~\ref{fig:by_epochs} shows an example of a plot. Do not forget to label all the axes on the plots, add a legend and explain the notation. Also, use an adequate font size and line thickness on the plots (everything should be visible and understandable without substantial magnification). 
+
+% \subsection{Tables}
+
+% All tables in the text must also have captions and you must refer to them in the text. For example, Table~\ref{table:long_epochs} shows the results of an example experiment.
+
+% \begin{table}[ht]
+% 	\caption{Example table. Here you should write an explaining caption (short but sufficient to understand the main idea of the table).}
+% 	\label{table:long_epochs}
+% 	\footnotesize
+% 	\centering
+% 	\begin{tabular}{lrrrrrrrr}
+% 		\toprule
+% 		& \multicolumn{3}{c}{$\mathsf{Val}$} &
+% 		\multicolumn{3}{c}{$\mathsf{Test}$} \\
+% 		\cmidrule(lr){2-4} \cmidrule(l){5-7} 
+% 		{} &  $\mathsf{Prec}$ &  $\mathsf{Rec}$ &  $\mathsf{F1}$ &  $\mathsf{Prec}$ &  $\mathsf{Rec}$ &  $\mathsf{F1}$  &  $\mathsf{nodes}$ & $\mathsf{subtokens}$\\
+% 		\midrule
+% 		Exp 1    &    0.4894 &   0.3775 &  0.4263 &     0.4824 &    0.3683 &   0.4177 & 10029 & 179\\
+% 		Exp 2    &    0.4887 &   0.3739 &  0.4237 &     0.4891 &    0.3724 &   0.4228 & 10039 & 177\\
+% 		Exp 3    &    0.4820 &   0.3751 &  0.4219 &     0.4838 &    0.3677 &   0.4178 & 10037&	180\\
+% 		\midrule
+% 		\bf{mean} &    \bf{0.4867} &   \bf{0.3755} &  \bf{0.4239} &    \bf{ 0.4851} &    \bf{0.3695} &   \bf{0.4195} \\
+% 		\bf{std}  &    0.0041 &   0.0019 &  0.0022 &     0.0036 &    0.0025 &   0.0029 \\
+% 		\bottomrule
+% 	\end{tabular}
+% \end{table}
+
+% \subsection{Equations}
+
+% Equations should be centered and numbered if you refer to them in the text. Also, do not forget to explain all the used symbols in them. For example, consider the following optimization problem:
+% \begin{equation}
+%     \label{eq:si_opt}
+%         \theta* = \min_{\theta} F(\theta),
+% \end{equation}
+% where $F$ is a quadratic function of parameter $\theta$. Later in the text you can refer to eq.~(\ref{eq:si_opt}). Here, you can use different words instead of equation depending on the equation meaning: equation, function, optimization, etc.
+	
+\newpage 
+\printbibliography[heading=bibintoc]   % [] are for appearing in Table of Contents
+
+% \newpage
+% \appendix
+
+% \section{References}
+
+\end{document}
